@@ -2,6 +2,11 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --font-sans: var(--font-nunito), ui-rounded, sans-serif;
+  --font-display: var(--font-fredoka), ui-rounded, sans-serif;
+}
+
 :root {
   /* Surfaces */
   --bg-canvas: #FFF7FA;
@@ -75,9 +80,25 @@ html,
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   min-height: 100%;
   overflow-x: hidden;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-nunito), ui-rounded, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-fredoka), ui-rounded, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 /* Cozy Cooking Idol card elevation */
@@ -87,7 +108,7 @@ body {
 
 /* Safe area padding for iOS PWA bottom bar */
 .pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 /* Smooth custom scrollbar */
@@ -100,7 +121,7 @@ body {
   border-radius: 999px;
 }
 
-/* Misanga animations */
+/* Interactive SVG Misanga animations */
 @keyframes misanga-float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-4px); }
@@ -108,45 +129,71 @@ body {
 
 @keyframes misanga-bob {
   0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-3px) rotate(1.5deg); }
+  50% { transform: translateY(-2.5px) rotate(1.5deg); }
 }
 
-@keyframes misanga-bounce {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  40% { transform: translateY(-7px) scale(1.04); }
-  70% { transform: translateY(-2px) scale(0.99); }
+@keyframes misanga-hop {
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  20% { transform: translateY(2px) scale(1.08, 0.92) rotate(-3deg); }
+  45% { transform: translateY(-10px) scale(0.96, 1.06) rotate(4deg); }
+  70% { transform: translateY(-3px) scale(1.03, 0.97) rotate(-2deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes misanga-wiggle {
   0%, 100% { transform: rotate(0deg) scale(1); }
-  15% { transform: rotate(-10deg) scale(1.08); }
-  30% { transform: rotate(10deg) scale(1.08); }
-  45% { transform: rotate(-8deg) scale(1.05); }
-  60% { transform: rotate(8deg) scale(1.05); }
-  75% { transform: rotate(-4deg) scale(1.02); }
+  18% { transform: rotate(-9deg) scale(1.05); }
+  36% { transform: rotate(9deg) scale(1.05); }
+  54% { transform: rotate(-6deg) scale(1.03); }
+  72% { transform: rotate(6deg) scale(1.03); }
 }
 
 @keyframes misanga-celebrate {
   0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-  25% { transform: translateY(-10px) scale(1.07) rotate(-4deg); }
-  50% { transform: translateY(-4px) scale(1.05) rotate(4deg); }
-  75% { transform: translateY(-8px) scale(1.07) rotate(-2deg); }
+  25% { transform: translateY(-9px) scale(1.06) rotate(-4deg); }
+  50% { transform: translateY(-3px) scale(1.04) rotate(4deg); }
+  75% { transform: translateY(-7px) scale(1.06) rotate(-2deg); }
+}
+
+@keyframes misanga-blink {
+  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+  46%, 94% { transform: scaleY(0.12); }
+}
+
+@keyframes misanga-sparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(12deg); }
 }
 
 .misanga-float {
-  animation: misanga-float 3.4s ease-in-out infinite;
+  animation: misanga-float 3.2s ease-in-out infinite;
 }
 .misanga-bob {
   animation: misanga-bob 2.2s ease-in-out infinite;
 }
-.misanga-bounce {
-  animation: misanga-bounce 1.4s ease-in-out infinite;
+.misanga-hop {
+  animation: misanga-hop 0.62s cubic-bezier(0.28, 0.84, 0.42, 1) both;
 }
 .misanga-wiggle {
-  animation: misanga-wiggle 0.9s ease-in-out infinite;
+  animation: misanga-wiggle 0.85s ease-in-out infinite;
 }
 .misanga-celebrate {
-  animation: misanga-celebrate 1.5s ease-in-out infinite;
+  animation: misanga-celebrate 1.45s ease-in-out infinite;
+}
+.misanga-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: misanga-blink 4.8s ease-in-out infinite;
+}
+.misanga-sparkle-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: misanga-sparkle 2.2s ease-in-out infinite;
+}
+.misanga-sparkle-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: misanga-sparkle 2.6s ease-in-out 0.8s infinite;
 }
 
 /* Confetti animation for completed dishes */
@@ -168,21 +215,21 @@ body {
 @keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(14px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .animate-slide-up {
-  animation: slide-up 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slide-up 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pulse-ring {
   0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.42); }
-  70% { box-shadow: 0 0 0 12px rgba(220, 53, 69, 0); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
   100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
 }
 
@@ -190,9 +237,9 @@ body {
   animation: pulse-ring 1.5s ease-out infinite;
 }
 
-/* Cook Mode AAA readability typography */
+/* Cook Mode readability typography */
 .cook-instruction {
-  font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+  font-size: clamp(1.18rem, 2.2vw, 1.38rem);
   line-height: 1.62;
   letter-spacing: -0.005em;
   color: var(--text-primary);
@@ -202,9 +249,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .misanga-float,
   .misanga-bob,
-  .misanga-bounce,
+  .misanga-hop,
   .misanga-wiggle,
   .misanga-celebrate,
+  .misanga-eye-blink,
+  .misanga-sparkle-1,
+  .misanga-sparkle-2,
   .confetti-piece,
   .timer-alert-pulse {
     animation: none !important;

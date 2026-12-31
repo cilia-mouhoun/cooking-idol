@@ -1,21 +1,28 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Fredoka, Nunito } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/store/AppContext';
 import { AppShell } from '@/components/AppShell';
 import { ServiceWorkerRegistrar } from '@/components/ServiceWorkerRegistrar';
 
-const plusJakarta = Plus_Jakarta_Sans({
+const fredoka = Fredoka({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-fredoka',
+  display: 'swap',
+});
+
+const nunito = Nunito({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  variable: '--font-nunito',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Cooking Idol — Kitchen Companion with Misanga',
+  title: 'Cooking Idol — Cozy Kitchen Companion with Misanga',
   description:
-    'A calm, mobile-first cooking companion designed for messy hands and real stoves. Focus Cook Mode, smart multi-timers, fraction scaling, unit conversion, and aisle-grouped groceries.',
+    'A cozy, personal cooking companion with interactive Chef Misanga, dainty kitchen controls, smart multi-timers, fraction scaling, unit conversion, and aisle-grouped groceries.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -24,7 +31,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/icons/icon.svg',
-    apple: '/misanga/misanga-cheer.png',
+    apple: '/icons/icon.svg',
   },
 };
 
@@ -44,7 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={plusJakarta.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${fredoka.variable} ${nunito.variable}`}
+      suppressHydrationWarning
+    >
       <body className="antialiased selection:bg-[var(--bg-subtle)] selection:text-[var(--brand-pink)]">
         <AppProvider>
           <ServiceWorkerRegistrar />

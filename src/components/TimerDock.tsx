@@ -13,7 +13,7 @@ export function TimerDock() {
 
   return (
     <div
-      className="fixed bottom-20 left-3 z-40 flex max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-6 md:left-[264px]"
+      className="fixed bottom-[68px] left-3 z-40 flex max-w-[calc(100vw-80px)] flex-col gap-2 md:bottom-5 md:left-[240px]"
       role="region"
       aria-label="Active cooking timers"
     >
@@ -21,7 +21,7 @@ export function TimerDock() {
         <button
           type="button"
           onClick={dismissDoneTimers}
-          className="self-start rounded-full bg-[var(--strawberry-alert)] px-3 py-1 text-xs font-bold text-white shadow-md"
+          className="font-display self-start rounded-full bg-[var(--strawberry-alert)] px-3 py-1 text-xs font-bold text-white shadow-md"
         >
           Dismiss {doneCount} finished timers
         </button>
@@ -33,13 +33,19 @@ export function TimerDock() {
           const isPaused = timer.status === 'paused';
           const progress =
             timer.totalSeconds > 0
-              ? Math.max(0, Math.min(100, ((timer.totalSeconds - timer.remainingSeconds) / timer.totalSeconds) * 100))
+              ? Math.max(
+                  0,
+                  Math.min(
+                    100,
+                    ((timer.totalSeconds - timer.remainingSeconds) / timer.totalSeconds) * 100
+                  )
+                )
               : 100;
 
           return (
             <div
               key={timer.id}
-              className={`card-idol animate-slide-up relative w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border bg-[var(--bg-surface)] p-3 ${
+              className={`card-idol animate-slide-up relative w-[min(330px,calc(100vw-82px))] overflow-hidden rounded-2xl border bg-[var(--bg-surface)] p-2.5 ${
                 isDone
                   ? 'timer-alert-pulse border-[var(--strawberry-alert)]'
                   : 'border-[var(--border-soft)]'
@@ -56,22 +62,26 @@ export function TimerDock() {
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex min-w-0 items-center gap-2">
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                       isDone
                         ? 'bg-[var(--strawberry-alert)] text-white'
                         : 'bg-[var(--carrot-pop)]/15 text-[var(--carrot-pop)]'
                     }`}
                   >
-                    {isDone ? <BellRing className="h-5 w-5 animate-bounce" /> : <Timer className="h-5 w-5" />}
+                    {isDone ? (
+                      <BellRing className="h-4 w-4 animate-bounce" />
+                    ) : (
+                      <Timer className="h-4 w-4" />
+                    )}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-[var(--text-primary)]">
+                    <div className="font-display truncate text-[11px] font-bold text-[var(--text-primary)]">
                       {timer.label}
                     </div>
                     <div
-                      className={`font-mono text-lg font-extrabold tabular-nums leading-tight ${
+                      className={`font-display text-sm font-bold tabular-nums leading-tight ${
                         isDone ? 'text-[var(--strawberry-alert)]' : 'text-[var(--text-primary)]'
                       }`}
                     >
@@ -84,7 +94,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => adjustTimer(timer.id, 60)}
-                    className="flex h-9 min-w-[38px] items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-1.5 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
+                    className="flex h-8 items-center justify-center rounded-full bg-[var(--bg-subtle)] px-2 text-[11px] font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
                     title="Add 1 minute"
                   >
                     +1m
@@ -92,7 +102,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => adjustTimer(timer.id, 300)}
-                    className="flex h-9 min-w-[38px] items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-1.5 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
+                    className="flex h-8 items-center justify-center rounded-full bg-[var(--bg-subtle)] px-2 text-[11px] font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
                     title="Add 5 minutes"
                   >
                     +5m
@@ -101,19 +111,19 @@ export function TimerDock() {
                     <button
                       type="button"
                       onClick={() => toggleTimerPause(timer.id)}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--herb-soft)] text-[var(--herb-green)] hover:opacity-90"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--herb-soft)] text-[var(--herb-green)] hover:opacity-90"
                       aria-label={isPaused ? 'Resume timer' : 'Pause timer'}
                     >
-                      {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                      {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => dismissTimer(timer.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                     aria-label="Dismiss timer"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>

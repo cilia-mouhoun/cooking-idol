@@ -53,7 +53,7 @@ export function triggerTimerNotification(label: string): void {
     try {
       new Notification('Cooking Idol — Timer Done!', {
         body: `${label} has finished. Check your stove!`,
-        icon: '/misanga/misanga-cheer.png',
+        icon: '/icons/icon.svg',
       });
     } catch {
       // Ignore notification errors in restricted contexts

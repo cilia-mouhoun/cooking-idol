@@ -1,23 +1,17 @@
-# Cooking Idol
+# Cooking Idol (Personal Edition)
 
-A calm, mobile-first cooking companion PWA featuring **Misanga**, designed for real stoves and messy hands. Built with Next.js (App Router), TypeScript, Tailwind CSS, and offline-first local persistence.
+A cozy, cute, mobile-first cooking companion PWA featuring an interactive custom SVG **Chef Misanga**, rounded typography (`Fredoka` + `Nunito`), dainty controls, smart multi-timers, device photo uploads, favorites, and offline-first cookbook backups.
 
 ## Features
 
-- **Strict Browse vs. Cook Separation:** Calm browsing with warm off-white light mode (`#FAF9F6`) and true evening dark mode (`#121212`), switching to high-contrast **WCAG AAA** typography (`20–22px`, `1.62` line-height) and oversized **`56px+`** controls in Cook Mode.
-- **Misanga Companion:** Contextual mascot presence across the Home welcome header, collapsible floating Cook Mode bubble (with step tips, unit cheat-sheet, timer alerts, and completion confetti), and empty states.
-- **Dedicated Cook Mode:**
-  - Web Screen Wake Lock API (keeps device awake automatically while cooking).
-  - Focus Step (swipe left/right) & Overview Checklist toggle.
-  - Inline relevant ingredients per step + 1-tap slide-up Mise en Place drawer.
-  - 1-tap hands-free **Read Step Aloud** (`speechSynthesis`).
-  - **Multi-Recipe Cooking Tabs** (cook 2–4 recipes simultaneously without losing state).
-- **Smart Contextual Multi-Timers:** Auto-detects duration phrases (`simmer for 15 minutes`, `bake 25 mins`, `rest 1 hour`) as 1-tap clickable pills with a persistent floating dock, `+1m`/`+5m`, Pause/Resume, Dismiss, synthesized Web Audio API bell chime, browser notifications, and Misanga alert animations.
-- **Instant Serving Scaler & Unit Conversion:** `½×`, `1×`, `2×`, and custom serving stepper with culinary Unicode fractions (`¼`, `⅓`, `½`, `⅔`, `¾`), density-aware Imperial ↔ Metric conversions (e.g. flour `120 g/cup`, sugar `200 g/cup`, butter `227 g/cup`), and automatic oven temperature conversion (`°F` ↔ `°C`).
-- **Smart Aisle-Grouped Grocery List:** 1-tap recipe export with intelligent duplicate merging (`2 onions` + `1 yellow onion` → `3 Onions`) organized by supermarket aisle.
-- **Zero-Bloat Recipe Importer & Quick Paste:** Next.js API route (`/api/import-recipe`) extracting `Schema.org/Recipe` JSON-LD without blog clutter, plus a fast manual/paste editor.
-- **Chef Notes, Cook Log & "What's in My Fridge?" Search:** Personal scratchpad, 1–5 star ratings, cooked counter, and ranked multi-ingredient search.
-- **Offline-First PWA:** IndexedDB + `localStorage` persistence, Web App Manifest (`public/manifest.json`), and service worker (`public/sw.js`). Zero forced login walls.
+- **Strawberry Cream & Evening Berry Cocoa Palette:** Soft pink-tinted cards in Light Mode (`#FFF7FA` canvas, `#D12B72` brand pink, `#2E74C8` Misanga blue, `#2F8540` herb green, `#F9D342` butter star) and cozy Evening Berry Cocoa Dark Mode (`#1B1317`).
+- **Rounded Display & Body Typography:** Hard-wired `Fredoka` (`font-display`) for headings, titles, badges, and nav labels, paired with `Nunito` for soft, readable body text and controls.
+- **Interactive Custom SVG Chef Misanga:** Built entirely in SVG code with glossy blinking eyes, bobbing star antennae, rosy cheeks, twinkling sparkles, and hop/wiggle animations. Click Misanga anytime to open a cozy speech-bubble popover with **36 curated chef tips** (automatically prioritized to match your active recipe!) plus a quick unit-conversion reference.
+- **Dainty, Clean Controls:** Well-proportioned `36px–40px` standard buttons, `32px` mini pills & icon buttons, and `44px` Cook Mode step navigation buttons.
+- **Cook Mode & Smart Multi-Timers:** Screen Wake Lock API, Focus (swipe left/right) & Overview Checklist toggle, inline step ingredients + slide-up Mise en Place drawer, multi-recipe tabs, auto-detected clickable timer pills, persistent floating timer dock, and a gentle synthesized Web Audio completion chime.
+- **Device Photo Upload & IndexedDB Persistence:** Choose photos directly from your computer or phone gallery (or drag & drop) in Add/Edit Recipe — automatically resized & compressed via HTML5 `<canvas>` (max width 900px, WebP/JPEG ~0.78) and persisted offline in IndexedDB.
+- **Favorites & Personal Settings Backup:** 1-tap Favorite heart icon on recipe cards & detail pages + `Favorites` filter chip, and a compact Settings gear modal for theme, default units, **Export My Cookbook (JSON)**, and **Import Backup**.
+- **Scaling, Smart Unit Conversion & Grocery Merging:** `½×` / `1×` / `2×` & custom serving stepper with Unicode fractions (`¼`, `⅓`, `½`, `⅔`, `¾`), density-aware Imperial ↔ Metric conversions + automatic oven temperature conversion (`°F` ↔ `°C`), and aisle-grouped duplicate merging.
 
 ## Local Development
 
@@ -27,42 +21,3 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
-
-## Project Structure
-
-```
-public/
-  icons/          # App SVG icon
-  misanga/        # Misanga mascot assets
-  recipes/        # Starter editorial recipe photos
-  manifest.json   # PWA manifest
-  sw.js           # Offline-first service worker
-src/
-  app/            # App Router pages + /api/import-recipe
-  components/     # AppShell, TimerDock, MisangaAvatar, MisangaCookBubble, StepText
-  data/           # 7 structured starter recipes
-  lib/
-    audio/        # Web Audio API chime + Notifications
-    fractions/    # Fraction parser & Unicode culinary formatter
-    grocery/      # Duplicate-merging aisle grouper
-    misanga.ts    # Centralized Misanga state -> image mapping
-    parser/       # Structured ingredient parser & time/instruction tokenizer
-    search/       # Ranked "What's in My Fridge?" search
-    storage/      # IndexedDB + localStorage persistence
-    units/        # Density table, Imperial <-> Metric & temperature conversion
-  store/          # AppContext global state & wall-clock timer engine
-  types/          # Strict TypeScript domain models
-```
-
-## Swapping or Adding Misanga Expressions
-
-All Misanga artwork lives in `public/misanga/` and is mapped in a single file: `src/lib/misanga.ts`.
-
-Current asset assignments:
-- `public/misanga/misanga-cheer.png` → `idle`, `greeting`, `cheering`, `completed`
-- `public/misanga/misanga-focus.png` → `cooking`, `timer-alert`, `empty`
-
-To add a dedicated expression (for example, `misanga-timer.png`):
-1. Drop the PNG or WebP image into `public/misanga/`.
-2. Open `src/lib/misanga.ts` and update `MISANGA_STATES['timer-alert'].image` to `'/misanga/misanga-timer.png'`.
-3. Rebuild or redeploy — every screen using that state updates automatically.

@@ -22,6 +22,16 @@ import {
   triggerTimerNotification,
 } from '@/lib/audio/chime';
 
+interface CookbookBackupPayload {
+  app: 'cooking-idol';
+  version: number;
+  exportedAt: string;
+  theme: ThemeMode;
+  unitSystem: UnitSystem;
+  recipes: Recipe[];
+  groceryList: GroceryItem[];
+}
+
 interface AppContextValue {
   hydrated: boolean;
   recipes: Recipe[];
@@ -33,6 +43,11 @@ interface AppContextValue {
   unitSystem: UnitSystem;
   toasts: ToastMessage[];
   hasAlertingTimer: boolean;
+  misangaPulse: number;
+  settingsOpen: boolean;
+
+  setSettingsOpen: (open: boolean) => void;
+  triggerMisangaHop: () => void;
 
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -42,12 +57,20 @@ interface AppContextValue {
   showToast: (text: string, tone?: ToastMessage['tone']) => void;
   dismissToast: (id: string) => void;
 
-  // Recipes CRUD & Notes
+  // Recipes CRUD, Favorites & Notes
   getRecipeById: (id: string) => Recipe | undefined;
-  addRecipe: (recipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt' | 'cookCount' | 'lastCookedAt'> & Partial<Pick<Recipe, 'id' | 'cookCount' | 'lastCookedAt'>>) => Recipe;
+  addRecipe: (
+    recipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt' | 'cookCount' | 'lastCookedAt'> &
+      Partial<Pick<Recipe, 'id' | 'cookCount' | 'lastCookedAt'>>
+  ) => Recipe;
   updateRecipe: (id: string, patch: Partial<Recipe>) => void;
   deleteRecipe: (id: string) => void;
+  toggleFavorite: (id: string) => void;
   logCookedToday: (id: string) => void;
+
+  // Backup / Restore
+  exportCookbookJson: () => string;
+  importCookbookJson: (rawJson: string) => { ok: boolean; count?: number; error?: string };
 
   // Groceries
   addIngredientsToGroceries: (
@@ -61,7 +84,10 @@ interface AppContextValue {
   clearAllGroceries: () => void;
 
   // Cook Mode multi-recipe tabs
-  openCookSession: (recipeId: string, options?: { scaleMultiplier?: number; unitSystem?: UnitSystem }) => void;
+  openCookSession: (
+    recipeId: string,
+    options?: { scaleMultiplier?: number; unitSystem?: UnitSystem }
+  ) => void;
   setActiveCookTab: (recipeId: string) => void;
   closeCookSession: (recipeId: string) => void;
   updateCookSession: (recipeId: string, patch: Partial<ActiveCookSession>) => void;
@@ -97,22 +123,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [unitSystem, setUnitSystemState] = useState<UnitSystem>('imperial');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [misangaPulse, setMisangaPulse] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const alertedIdsRef = useRef<Set<string>>(new Set());
+
+  const triggerMisangaHop = useCallback(() => {
+    setMisangaPulse((n) => n + 1);
+  }, []);
 
   const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3400);
+    }, 3200);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Hydrate offline-first state from IndexedDB / localStorage
+  // Hydrate offline-first state from IndexedDB
   useEffect(() => {
     let active = true;
     async function hydrate() {
@@ -181,7 +213,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [theme]);
 
-  // Persist slices whenever they change post-hydration
+  // Persist slices post-hydration
   useEffect(() => {
     if (!hydrated) return;
     savePersistedValue('recipes', recipes);
@@ -217,13 +249,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     savePersistedValue('unitSystem', unitSystem);
   }, [hydrated, unitSystem]);
 
-  // Wall-clock accurate timer tick
+  // Wall-clock accurate timer tick + gentle completion chime
   useEffect(() => {
     const interval = setInterval(() => {
       setTimers((prev) => {
         if (!prev.some((t) => t.status === 'running')) return prev;
         const now = Date.now();
         let changed = false;
+        let finishedAny = false;
 
         const next = prev.map((timer) => {
           if (timer.status !== 'running' || !timer.endAt) return timer;
@@ -233,6 +266,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (remaining === 0) {
             if (!alertedIdsRef.current.has(timer.id)) {
               alertedIdsRef.current.add(timer.id);
+              finishedAny = true;
               playTimerChime();
               triggerTimerNotification(timer.label);
             }
@@ -240,6 +274,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
           return { ...timer, remainingSeconds: remaining };
         });
+
+        if (finishedAny) {
+          setMisangaPulse((n) => n + 1);
+        }
 
         return changed ? next : prev;
       });
@@ -249,9 +287,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setTheme = useCallback((t: ThemeMode) => setThemeState(t), []);
-  const toggleTheme = useCallback(() => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light')), []);
+  const toggleTheme = useCallback(
+    () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light')),
+    []
+  );
   const setUnitSystem = useCallback((s: UnitSystem) => setUnitSystemState(s), []);
-  const toggleUnitSystem = useCallback(() => setUnitSystemState((prev) => (prev === 'imperial' ? 'metric' : 'imperial')), []);
+  const toggleUnitSystem = useCallback(
+    () => setUnitSystemState((prev) => (prev === 'imperial' ? 'metric' : 'imperial')),
+    []
+  );
 
   const getRecipeById = useCallback(
     (id: string) => recipes.find((r) => r.id === id),
@@ -264,21 +308,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const created: Recipe = {
         ...input,
         id: input.id ?? `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        isFavorite: input.isFavorite ?? false,
         cookCount: input.cookCount ?? 0,
         lastCookedAt: input.lastCookedAt ?? null,
         createdAt: now,
         updatedAt: now,
       };
       setRecipes((prev) => [created, ...prev]);
+      triggerMisangaHop();
       showToast(`Saved "${created.title}"!`, 'success');
       return created;
     },
-    [showToast]
+    [showToast, triggerMisangaHop]
   );
 
   const updateRecipe = useCallback((id: string, patch: Partial<Recipe>) => {
     setRecipes((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, ...patch, updatedAt: new Date().toISOString() } : r))
+      prev.map((r) =>
+        r.id === id ? { ...r, ...patch, updatedAt: new Date().toISOString() } : r
+      )
     );
   }, []);
 
@@ -292,17 +340,90 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const toggleFavorite = useCallback(
+    (id: string) => {
+      setRecipes((prev) =>
+        prev.map((r) => {
+          if (r.id !== id) return r;
+          const nextFav = !r.isFavorite;
+          showToast(
+            nextFav ? `Saved "${r.title}" to Favorites` : `Removed "${r.title}" from Favorites`,
+            'info'
+          );
+          return { ...r, isFavorite: nextFav, updatedAt: new Date().toISOString() };
+        })
+      );
+    },
+    [showToast]
+  );
+
   const logCookedToday = useCallback(
     (id: string) => {
       const now = new Date().toISOString();
       setRecipes((prev) =>
         prev.map((r) =>
-          r.id === id ? { ...r, cookCount: r.cookCount + 1, lastCookedAt: now, updatedAt: now } : r
+          r.id === id
+            ? { ...r, cookCount: r.cookCount + 1, lastCookedAt: now, updatedAt: now }
+            : r
         )
       );
-      showToast('Logged as cooked today! Bravo, Chef!', 'success');
+      triggerMisangaHop();
+      showToast('Logged as cooked today! Yay, Chef!', 'success');
     },
-    [showToast]
+    [showToast, triggerMisangaHop]
+  );
+
+  const exportCookbookJson = useCallback(() => {
+    const payload: CookbookBackupPayload = {
+      app: 'cooking-idol',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      theme,
+      unitSystem,
+      recipes,
+      groceryList,
+    };
+    return JSON.stringify(payload, null, 2);
+  }, [theme, unitSystem, recipes, groceryList]);
+
+  const importCookbookJson = useCallback(
+    (rawJson: string): { ok: boolean; count?: number; error?: string } => {
+      try {
+        const parsed = JSON.parse(rawJson) as Partial<CookbookBackupPayload>;
+        if (!parsed || !Array.isArray(parsed.recipes)) {
+          return { ok: false, error: 'That file does not look like a valid Cooking Idol backup.' };
+        }
+        const validRecipes = parsed.recipes.filter(
+          (r): r is Recipe =>
+            Boolean(r) &&
+            typeof r.id === 'string' &&
+            typeof r.title === 'string' &&
+            Array.isArray(r.ingredients) &&
+            Array.isArray(r.steps)
+        );
+        if (validRecipes.length === 0) {
+          return { ok: false, error: 'No valid recipes were found in this backup file.' };
+        }
+
+        // Replace recipes & restore optional preferences cleanly
+        setRecipes(validRecipes);
+        if (Array.isArray(parsed.groceryList)) {
+          setGroceryList(parsed.groceryList);
+        }
+        if (parsed.theme === 'light' || parsed.theme === 'dark') {
+          setThemeState(parsed.theme);
+        }
+        if (parsed.unitSystem === 'imperial' || parsed.unitSystem === 'metric') {
+          setUnitSystemState(parsed.unitSystem);
+        }
+        triggerMisangaHop();
+        showToast(`Restored ${validRecipes.length} recipe${validRecipes.length > 1 ? 's' : ''}!`, 'success');
+        return { ok: true, count: validRecipes.length };
+      } catch {
+        return { ok: false, error: 'Could not read that JSON file. Please pick a Cooking Idol backup.' };
+      }
+    },
+    [showToast, triggerMisangaHop]
   );
 
   const addIngredientsToGroceries = useCallback<AppContextValue['addIngredientsToGroceries']>(
@@ -334,7 +455,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleGroceryItem = useCallback((id: string) => {
-    setGroceryList((prev) => prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item)));
+    setGroceryList((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item))
+    );
   }, []);
 
   const removeGroceryItem = useCallback((id: string) => {
@@ -419,23 +542,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
-  const toggleSessionStep = useCallback((recipeId: string, stepId: string) => {
-    setCookSessions((prev) =>
-      prev.map((s) => {
-        if (s.recipeId !== recipeId) return s;
-        const exists = s.completedStepIds.includes(stepId);
-        return {
-          ...s,
-          completedStepIds: exists
-            ? s.completedStepIds.filter((id) => id !== stepId)
-            : [...s.completedStepIds, stepId],
-        };
-      })
-    );
-  }, []);
+  const toggleSessionStep = useCallback(
+    (recipeId: string, stepId: string) => {
+      let checkingDone = false;
+      setCookSessions((prev) =>
+        prev.map((s) => {
+          if (s.recipeId !== recipeId) return s;
+          const exists = s.completedStepIds.includes(stepId);
+          if (!exists) checkingDone = true;
+          return {
+            ...s,
+            completedStepIds: exists
+              ? s.completedStepIds.filter((id) => id !== stepId)
+              : [...s.completedStepIds, stepId],
+          };
+        })
+      );
+      if (checkingDone) {
+        triggerMisangaHop();
+      }
+    },
+    [triggerMisangaHop]
+  );
 
   const setSessionViewMode = useCallback((recipeId: string, mode: CookViewMode) => {
-    setCookSessions((prev) => prev.map((s) => (s.recipeId === recipeId ? { ...s, viewMode: mode } : s)));
+    setCookSessions((prev) =>
+      prev.map((s) => (s.recipeId === recipeId ? { ...s, viewMode: mode } : s))
+    );
   }, []);
 
   const resetCookSession = useCallback((recipeId: string) => {
@@ -482,7 +615,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prev.map((t) => {
         if (t.id !== timerId) return t;
         if (t.status === 'running') {
-          const remaining = t.endAt ? Math.max(0, Math.ceil((t.endAt - now) / 1000)) : t.remainingSeconds;
+          const remaining = t.endAt
+            ? Math.max(0, Math.ceil((t.endAt - now) / 1000))
+            : t.remainingSeconds;
           return { ...t, status: 'paused', remainingSeconds: remaining, endAt: null };
         }
         if (t.status === 'paused' && t.remainingSeconds > 0) {
@@ -543,6 +678,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unitSystem,
       toasts,
       hasAlertingTimer,
+      misangaPulse,
+      settingsOpen,
+      setSettingsOpen,
+      triggerMisangaHop,
       setTheme,
       toggleTheme,
       setUnitSystem,
@@ -553,7 +692,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addRecipe,
       updateRecipe,
       deleteRecipe,
+      toggleFavorite,
       logCookedToday,
+      exportCookbookJson,
+      importCookbookJson,
       addIngredientsToGroceries,
       addManualGroceryLine,
       toggleGroceryItem,
@@ -585,6 +727,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unitSystem,
       toasts,
       hasAlertingTimer,
+      misangaPulse,
+      settingsOpen,
+      triggerMisangaHop,
       setTheme,
       toggleTheme,
       setUnitSystem,
@@ -595,7 +740,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addRecipe,
       updateRecipe,
       deleteRecipe,
+      toggleFavorite,
       logCookedToday,
+      exportCookbookJson,
+      importCookbookJson,
       addIngredientsToGroceries,
       addManualGroceryLine,
       toggleGroceryItem,

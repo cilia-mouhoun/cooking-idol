@@ -53,6 +53,7 @@ export interface Recipe {
   sourceUrl?: string;
   notes: string;
   rating: number;
+  isFavorite?: boolean;
   cookCount: number;
   lastCookedAt: string | null;
   createdAt: string;
