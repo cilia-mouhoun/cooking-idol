@@ -1,13 +1,13 @@
 {
   "name": "Cooking Idol",
   "short_name": "Cooking Idol",
-  "description": "A calm, kitchen-first cooking companion featuring Misanga. Hands-free cook mode, smart multi-timers, fraction scaling, unit conversion, and aisle-grouped groceries.",
+  "description": "A cozy, kitchen-first cooking companion featuring Misanga. Hands-free cook mode, smart multi-timers, fraction scaling, unit conversion, and aisle-grouped groceries.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FAF9F6",
-  "theme_color": "#C84B31",
+  "background_color": "#FFF7FA",
+  "theme_color": "#D12B72",
   "categories": ["food", "lifestyle", "utilities"],
   "icons": [
     {

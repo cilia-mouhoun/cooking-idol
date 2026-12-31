@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
-    { media: '(prefers-color-scheme: dark)', color: '#121212' },
+    { media: '(prefers-color-scheme: light)', color: '#FFF7FA' },
+    { media: '(prefers-color-scheme: dark)', color: '#1B1317' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -45,7 +45,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={plusJakarta.variable} suppressHydrationWarning>
-      <body className="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]">
+      <body className="antialiased selection:bg-[var(--bg-subtle)] selection:text-[var(--brand-pink)]">
         <AppProvider>
           <ServiceWorkerRegistrar />
           <AppShell>{children}</AppShell>

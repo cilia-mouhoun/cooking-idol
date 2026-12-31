@@ -25,7 +25,7 @@ export function MisangaAvatar({
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-[#FFF6F2] dark:bg-[#2A2522] shadow-sm ring-2 ${config.ringClass} ${SIZE_MAP[size]} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-[var(--bg-subtle)] shadow-sm ring-2 ${config.ringClass} ${SIZE_MAP[size]} ${className}`}
       aria-label={config.alt}
     >
       <img

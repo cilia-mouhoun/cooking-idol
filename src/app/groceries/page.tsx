@@ -51,10 +51,10 @@ export default function GroceriesPage() {
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Grocery List
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             {groceryList.length === 0
               ? 'Auto-grouped by aisle & smart-merged across recipes.'
               : `${remainingCount} remaining · ${checkedCount} checked off`}
@@ -67,7 +67,7 @@ export default function GroceriesPage() {
               <button
                 type="button"
                 onClick={clearCheckedGroceries}
-                className="min-h-[44px] rounded-xl bg-[var(--sage-soft)] px-3.5 text-xs font-extrabold text-[var(--sage)]"
+                className="min-h-[44px] rounded-xl bg-[var(--herb-soft)] px-3.5 text-xs font-extrabold text-[var(--herb-green)]"
               >
                 Clear Checked ({checkedCount})
               </button>
@@ -79,7 +79,7 @@ export default function GroceriesPage() {
                   clearAllGroceries();
                 }
               }}
-              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-bold text-[var(--ink-muted)] hover:text-red-600"
+              className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3.5 text-xs font-bold text-[var(--text-muted)] hover:border-[var(--strawberry-alert)] hover:text-[var(--strawberry-alert)]"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Clear All
@@ -95,12 +95,12 @@ export default function GroceriesPage() {
           value={quickInput}
           onChange={(e) => setQuickInput(e.target.value)}
           placeholder='Add item (e.g. "2 yellow onions" or "1 cup milk")'
-          className="h-14 flex-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] shadow-sm outline-none placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)]"
+          className="card-idol h-14 flex-1 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-pink)]"
           aria-label="Add grocery item"
         />
         <button
           type="submit"
-          className="flex h-14 min-w-[56px] items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent)] px-4 text-sm font-extrabold text-[var(--accent-ink)] shadow-sm"
+          className="flex h-14 min-w-[56px] items-center justify-center gap-1.5 rounded-2xl bg-[var(--brand-pink)] px-4 text-sm font-extrabold text-[var(--brand-pink-ink)] shadow-sm hover:bg-[var(--brand-pink-hover)]"
         >
           <Plus className="h-5 w-5" />
           <span className="hidden sm:inline">Add</span>
@@ -109,17 +109,17 @@ export default function GroceriesPage() {
 
       {/* Empty State with Misanga */}
       {groceryList.length === 0 ? (
-        <div className="flex flex-col items-center rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-6 py-14 text-center">
+        <div className="card-idol flex flex-col items-center rounded-3xl border border-dashed border-[var(--border-soft)] bg-[var(--bg-surface)] px-6 py-14 text-center">
           <MisangaAvatar state="empty" size="xl" className="mb-4" />
-          <h2 className="text-lg font-extrabold text-[var(--ink)]">
+          <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
             Your basket is squeaky clean!
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-[var(--ink-muted)]">
+          <p className="mt-1 max-w-sm text-sm text-[var(--text-muted)]">
             Open any recipe and tap &ldquo;Send All to Groceries&rdquo; — Misanga will automatically merge duplicates like onions and garlic!
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--accent)] px-5 text-sm font-bold text-[var(--accent-ink)]"
+            className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--brand-pink)] px-5 text-sm font-bold text-[var(--brand-pink-ink)] hover:bg-[var(--brand-pink-hover)]"
           >
             <ShoppingBasket className="h-4 w-4" />
             Browse Recipes
@@ -130,18 +130,18 @@ export default function GroceriesPage() {
           {groupedByAisle.map(({ aisle, items }) => (
             <section
               key={aisle}
-              className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm"
+              className="card-idol overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)]"
             >
-              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-5 py-3">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink-secondary)]">
+              <div className="flex items-center justify-between border-b border-[var(--border-soft)] bg-[var(--bg-subtle)] px-5 py-3">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                   {aisle}
                 </h2>
-                <span className="text-xs font-bold text-[var(--ink-muted)]">
+                <span className="text-xs font-bold text-[var(--text-muted)]">
                   {items.filter((i) => !i.checked).length} left
                 </span>
               </div>
 
-              <ul className="divide-y divide-[var(--border)]">
+              <ul className="divide-y divide-[var(--border-soft)]">
                 {items.map((item) => {
                   const qtyStr = formatQuantity(item.quantity);
                   const unitStr = pluralizeUnit(item.unit, item.quantity);
@@ -157,8 +157,8 @@ export default function GroceriesPage() {
                         <span
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition ${
                             item.checked
-                              ? 'border-[var(--sage)] bg-[var(--sage)] text-white'
-                              : 'border-[var(--border)] bg-[var(--surface)]'
+                              ? 'border-[var(--herb-green)] bg-[var(--herb-green)] text-white'
+                              : 'border-[var(--border-soft)] bg-[var(--bg-surface)]'
                           }`}
                         >
                           {item.checked && <Check className="h-4 w-4" />}
@@ -166,18 +166,18 @@ export default function GroceriesPage() {
                         <div className="min-w-0 flex-1">
                           <div
                             className={`text-base font-semibold leading-snug ${
-                              item.checked ? 'text-[var(--ink-muted)] line-through' : 'text-[var(--ink)]'
+                              item.checked ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text-primary)]'
                             }`}
                           >
                             {amountLabel && (
-                              <strong className="mr-1.5 font-extrabold text-[var(--accent)]">
+                              <strong className="mr-1.5 font-extrabold text-[var(--brand-pink)]">
                                 {amountLabel}
                               </strong>
                             )}
                             <span>{item.name}</span>
                           </div>
                           {item.sourceRecipes.length > 0 && (
-                            <div className="mt-0.5 truncate text-[11px] font-medium text-[var(--ink-muted)]">
+                            <div className="mt-0.5 truncate text-[11px] font-medium text-[var(--text-muted)]">
                               From: {item.sourceRecipes.join(' · ')}
                             </div>
                           )}
@@ -187,7 +187,7 @@ export default function GroceriesPage() {
                       <button
                         type="button"
                         onClick={() => removeGroceryItem(item.id)}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--ink-muted)] hover:bg-[var(--surface-muted)] hover:text-red-500"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--strawberry-alert)]"
                         aria-label={`Remove ${item.name}`}
                       >
                         <X className="h-4 w-4" />

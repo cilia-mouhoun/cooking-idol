@@ -21,7 +21,7 @@ export function StepText({
   const isCook = size === 'cook';
 
   return (
-    <p className={isCook ? 'cook-instruction font-medium' : 'text-[15px] leading-relaxed text-[var(--ink-secondary)]'}>
+    <p className={isCook ? 'cook-instruction font-medium' : 'text-[15px] leading-relaxed text-[var(--text-secondary)]'}>
       {tokens.map((token, idx) => {
         if (token.type === 'timer') {
           return (
@@ -32,7 +32,7 @@ export function StepText({
                 e.stopPropagation();
                 onStartTimer?.(token.label, token.durationSeconds);
               }}
-              className={`mx-1 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] font-extrabold text-[var(--accent)] transition hover:scale-[1.03] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] active:scale-95 ${
+              className={`mx-1 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-pink)]/35 bg-[var(--bg-subtle)] font-extrabold text-[var(--brand-pink)] transition hover:scale-[1.03] hover:bg-[var(--brand-pink)] hover:text-[var(--brand-pink-ink)] active:scale-95 ${
                 isCook ? 'min-h-[44px] px-3.5 py-1 text-[17px]' : 'px-2.5 py-0.5 text-xs'
               }`}
               title={`Start timer: ${token.label}`}
@@ -47,7 +47,7 @@ export function StepText({
           return (
             <strong
               key={idx}
-              className={`rounded-md bg-[var(--sky-soft)] px-1.5 py-0.5 font-extrabold text-[var(--sky)] ${
+              className={`rounded-md bg-[var(--misanga-sky)] px-1.5 py-0.5 font-extrabold text-[var(--misanga-blue)] ${
                 isCook ? 'text-[1em]' : 'text-[0.95em]'
               }`}
             >
@@ -58,7 +58,7 @@ export function StepText({
 
         if (token.type === 'quantity') {
           return (
-            <strong key={idx} className="font-extrabold text-[var(--cook-ink)] dark:text-white">
+            <strong key={idx} className="font-extrabold text-[var(--text-primary)]">
               {token.value}
             </strong>
           );

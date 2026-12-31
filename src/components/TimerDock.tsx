@@ -21,7 +21,7 @@ export function TimerDock() {
         <button
           type="button"
           onClick={dismissDoneTimers}
-          className="self-start rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-bold text-[var(--accent-ink)] shadow-md"
+          className="self-start rounded-full bg-[var(--strawberry-alert)] px-3 py-1 text-xs font-bold text-white shadow-md"
         >
           Dismiss {doneCount} finished timers
         </button>
@@ -39,17 +39,17 @@ export function TimerDock() {
           return (
             <div
               key={timer.id}
-              className={`animate-slide-up relative w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border bg-[var(--surface-elevated)] p-3 shadow-xl ${
+              className={`card-idol animate-slide-up relative w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border bg-[var(--bg-surface)] p-3 ${
                 isDone
-                  ? 'timer-alert-pulse border-[var(--accent)]'
-                  : 'border-[var(--border)]'
+                  ? 'timer-alert-pulse border-[var(--strawberry-alert)]'
+                  : 'border-[var(--border-soft)]'
               }`}
             >
               {/* Subtle progress track */}
-              <div className="absolute inset-x-0 bottom-0 h-1 bg-[var(--surface-muted)]">
+              <div className="absolute inset-x-0 bottom-0 h-1 bg-[var(--bg-subtle)]">
                 <div
                   className={`h-full transition-all duration-500 ${
-                    isDone ? 'bg-[var(--accent)]' : 'bg-[var(--sage)]'
+                    isDone ? 'bg-[var(--strawberry-alert)]' : 'bg-[var(--herb-green)]'
                   }`}
                   style={{ width: `${progress}%` }}
                 />
@@ -60,19 +60,19 @@ export function TimerDock() {
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                       isDone
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                        : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        ? 'bg-[var(--strawberry-alert)] text-white'
+                        : 'bg-[var(--carrot-pop)]/15 text-[var(--carrot-pop)]'
                     }`}
                   >
                     {isDone ? <BellRing className="h-5 w-5 animate-bounce" /> : <Timer className="h-5 w-5" />}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-[var(--ink)]">
+                    <div className="truncate text-xs font-bold text-[var(--text-primary)]">
                       {timer.label}
                     </div>
                     <div
                       className={`font-mono text-lg font-extrabold tabular-nums leading-tight ${
-                        isDone ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                        isDone ? 'text-[var(--strawberry-alert)]' : 'text-[var(--text-primary)]'
                       }`}
                     >
                       {isDone ? '00:00 — Done!' : formatTimerClock(timer.remainingSeconds)}
@@ -84,7 +84,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => adjustTimer(timer.id, 60)}
-                    className="flex h-9 min-w-[38px] items-center justify-center rounded-xl bg-[var(--surface-muted)] px-1.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--border)]"
+                    className="flex h-9 min-w-[38px] items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-1.5 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
                     title="Add 1 minute"
                   >
                     +1m
@@ -92,7 +92,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => adjustTimer(timer.id, 300)}
-                    className="flex h-9 min-w-[38px] items-center justify-center rounded-xl bg-[var(--surface-muted)] px-1.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--border)]"
+                    className="flex h-9 min-w-[38px] items-center justify-center rounded-xl bg-[var(--bg-subtle)] px-1.5 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
                     title="Add 5 minutes"
                   >
                     +5m
@@ -101,7 +101,7 @@ export function TimerDock() {
                     <button
                       type="button"
                       onClick={() => toggleTimerPause(timer.id)}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--sage-soft)] text-[var(--sage)] hover:opacity-90"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--herb-soft)] text-[var(--herb-green)] hover:opacity-90"
                       aria-label={isPaused ? 'Resume timer' : 'Pause timer'}
                     >
                       {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
@@ -110,7 +110,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => dismissTimer(timer.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--ink-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                     aria-label="Dismiss timer"
                   >
                     <X className="h-4 w-4" />

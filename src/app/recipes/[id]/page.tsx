@@ -60,13 +60,13 @@ export default function RecipeDetailPage() {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center px-6 py-20 text-center">
         <MisangaAvatar state="empty" size="xl" className="mb-4" />
-        <h1 className="text-2xl font-extrabold text-[var(--ink)]">Recipe not found</h1>
-        <p className="mt-2 text-sm text-[var(--ink-muted)]">
+        <h1 className="text-2xl font-extrabold text-[var(--text-primary)]">Recipe not found</h1>
+        <p className="mt-2 text-sm text-[var(--text-muted)]">
           This recipe may have been deleted or hasn&apos;t been saved on this device yet.
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-[var(--accent)] px-6 text-sm font-bold text-[var(--accent-ink)]"
+          className="mt-6 inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-[var(--brand-pink)] px-6 text-sm font-bold text-[var(--brand-pink-ink)]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Recipes
@@ -118,7 +118,7 @@ export default function RecipeDetailPage() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-bold text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" />
           All Recipes
@@ -127,7 +127,7 @@ export default function RecipeDetailPage() {
         <div className="flex items-center gap-2">
           <Link
             href={`/add?edit=${recipe.id}`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-bold text-[var(--ink)] hover:border-[var(--accent)]/40"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--brand-pink)]/50"
           >
             <Edit3 className="h-3.5 w-3.5" />
             Edit
@@ -135,7 +135,7 @@ export default function RecipeDetailPage() {
           <button
             type="button"
             onClick={handleDelete}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-bold text-[var(--ink-muted)] hover:border-red-400 hover:text-red-600"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3.5 text-xs font-bold text-[var(--text-muted)] hover:border-[var(--strawberry-alert)] hover:text-[var(--strawberry-alert)]"
             aria-label="Delete recipe"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -144,14 +144,14 @@ export default function RecipeDetailPage() {
       </div>
 
       {/* Hero Section */}
-      <section className="mb-8 grid gap-6 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm md:grid-cols-2 md:p-6">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
+      <section className="card-idol mb-8 grid gap-6 overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-4 md:grid-cols-2 md:p-6">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--bg-subtle)]">
           <img
             src={recipe.imageUrl}
             alt={recipe.title}
             className="h-full w-full object-cover"
           />
-          <span className="absolute top-3 left-3 rounded-full bg-[#1A1A1A]/75 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+          <span className="absolute top-3 left-3 rounded-full bg-[#3A2520]/80 px-3 py-1 text-xs font-bold text-[#FFF7FA] backdrop-blur-sm">
             {recipe.cuisine}
           </span>
         </div>
@@ -162,16 +162,16 @@ export default function RecipeDetailPage() {
               {recipe.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-secondary)]"
+                  className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--text-secondary)]"
                 >
                   {tag}
                 </span>
               ))}
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {recipe.title}
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
               {recipe.description}
             </p>
 
@@ -180,7 +180,7 @@ export default function RecipeDetailPage() {
                 href={recipe.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--sky)] hover:underline"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--misanga-blue)] hover:underline"
               >
                 Original source <ExternalLink className="h-3 w-3" />
               </a>
@@ -189,30 +189,30 @@ export default function RecipeDetailPage() {
 
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-2xl bg-[var(--bg)] p-3 text-center">
-                <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              <div className="rounded-2xl bg-[var(--bg-canvas)] p-3 text-center">
+                <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   <Clock className="h-3.5 w-3.5" /> Total
                 </div>
-                <div className="mt-0.5 text-lg font-extrabold text-[var(--ink)]">{totalMinutes}m</div>
+                <div className="mt-0.5 text-lg font-extrabold text-[var(--text-primary)]">{totalMinutes}m</div>
               </div>
-              <div className="rounded-2xl bg-[var(--bg)] p-3 text-center">
-                <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              <div className="rounded-2xl bg-[var(--bg-canvas)] p-3 text-center">
+                <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   <ChefHat className="h-3.5 w-3.5" /> Prep
                 </div>
-                <div className="mt-0.5 text-lg font-extrabold text-[var(--ink)]">{recipe.prepMinutes}m</div>
+                <div className="mt-0.5 text-lg font-extrabold text-[var(--text-primary)]">{recipe.prepMinutes}m</div>
               </div>
-              <div className="rounded-2xl bg-[var(--bg)] p-3 text-center">
-                <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              <div className="rounded-2xl bg-[var(--bg-canvas)] p-3 text-center">
+                <div className="flex items-center justify-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   <Users className="h-3.5 w-3.5" /> Serves
                 </div>
-                <div className="mt-0.5 text-lg font-extrabold text-[var(--ink)]">{scaledServings}</div>
+                <div className="mt-0.5 text-lg font-extrabold text-[var(--text-primary)]">{scaledServings}</div>
               </div>
             </div>
 
             <button
               type="button"
               onClick={handleStartCook}
-              className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--accent)] px-6 text-base font-extrabold text-[var(--accent-ink)] shadow-md transition hover:bg-[var(--accent-hover)] active:scale-[0.99]"
+              className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--brand-pink)] px-6 text-base font-extrabold text-[var(--brand-pink-ink)] shadow-md transition hover:bg-[var(--brand-pink-hover)] active:scale-[0.99]"
             >
               <Flame className="h-5 w-5" />
               Start Cook Mode
@@ -225,17 +225,17 @@ export default function RecipeDetailPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Ingredients Column */}
         <section className="lg:col-span-5">
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
+          <div className="card-idol rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5">
             <div className="mb-4 flex items-center justify-between gap-2">
-              <h2 className="text-xl font-extrabold text-[var(--ink)]">Ingredients</h2>
-              <div className="inline-flex rounded-xl bg-[var(--surface-muted)] p-1">
+              <h2 className="text-xl font-extrabold text-[var(--text-primary)]">Ingredients</h2>
+              <div className="inline-flex rounded-xl bg-[var(--bg-subtle)] p-1">
                 <button
                   type="button"
                   onClick={() => setUnitSystem('imperial')}
                   className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                     unitSystem === 'imperial'
-                      ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm'
-                      : 'text-[var(--ink-muted)]'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-muted)]'
                   }`}
                 >
                   Imperial
@@ -245,8 +245,8 @@ export default function RecipeDetailPage() {
                   onClick={() => setUnitSystem('metric')}
                   className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                     unitSystem === 'metric'
-                      ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm'
-                      : 'text-[var(--ink-muted)]'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-muted)]'
                   }`}
                 >
                   Metric
@@ -255,7 +255,7 @@ export default function RecipeDetailPage() {
             </div>
 
             {/* Serving Scaler */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--bg)] p-2.5">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--bg-canvas)] p-2.5">
               <div className="flex items-center gap-1.5">
                 {[0.5, 1, 2].map((mult) => {
                   const active = Math.abs(scaleMultiplier - mult) < 0.01;
@@ -266,8 +266,8 @@ export default function RecipeDetailPage() {
                       onClick={() => setScaleMultiplier(mult)}
                       className={`min-h-[40px] rounded-xl px-3 text-xs font-extrabold transition ${
                         active
-                          ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                          : 'bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                          ? 'bg-[var(--brand-pink)] text-[var(--brand-pink-ink)]'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {mult === 0.5 ? '½×' : `${mult}×`}
@@ -280,18 +280,18 @@ export default function RecipeDetailPage() {
                 <button
                   type="button"
                   onClick={() => handleServingStep(-1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                   aria-label="Decrease servings"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="min-w-[44px] text-center text-sm font-extrabold text-[var(--ink)]">
+                <span className="min-w-[44px] text-center text-sm font-extrabold text-[var(--text-primary)]">
                   {scaledServings}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleServingStep(1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                   aria-label="Increase servings"
                 >
                   <Plus className="h-4 w-4" />
@@ -300,7 +300,7 @@ export default function RecipeDetailPage() {
             </div>
 
             {/* Ingredient Checklist */}
-            <ul className="divide-y divide-[var(--border)]">
+            <ul className="divide-y divide-[var(--border-soft)]">
               {recipe.ingredients.map((ing) => {
                 const formatted = formatScaledIngredientLine(ing, scaleMultiplier, unitSystem);
                 const checked = selectedIds.includes(ing.id);
@@ -309,29 +309,29 @@ export default function RecipeDetailPage() {
                     <button
                       type="button"
                       onClick={() => toggleSelectIngredient(ing.id)}
-                      className="flex min-h-[48px] w-full items-start gap-3 py-3 text-left transition hover:bg-[var(--bg)]/60"
+                      className="flex min-h-[48px] w-full items-start gap-3 py-3 text-left transition hover:bg-[var(--bg-canvas)]/70"
                     >
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
                           checked
-                            ? 'border-[var(--sage)] bg-[var(--sage)] text-white'
-                            : 'border-[var(--border)] bg-[var(--surface)]'
+                            ? 'border-[var(--herb-green)] bg-[var(--herb-green)] text-white'
+                            : 'border-[var(--border-soft)] bg-[var(--bg-surface)]'
                         }`}
                       >
                         {checked && <Check className="h-3.5 w-3.5" />}
                       </span>
                       <span className="flex-1 text-sm leading-snug">
                         {formatted.amount && (
-                          <strong className="mr-1.5 font-extrabold text-[var(--ink)]">
+                          <strong className="mr-1.5 font-extrabold text-[var(--brand-pink)]">
                             {formatted.amount}
                           </strong>
                         )}
-                        <span className="font-semibold text-[var(--ink)]">{formatted.name}</span>
+                        <span className="font-semibold text-[var(--text-primary)]">{formatted.name}</span>
                         {formatted.prepNote && (
-                          <span className="text-[var(--ink-muted)]">, {formatted.prepNote}</span>
+                          <span className="text-[var(--text-muted)]">, {formatted.prepNote}</span>
                         )}
                       </span>
-                      <span className="shrink-0 rounded-md bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--ink-muted)]">
+                      <span className="shrink-0 rounded-md bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
                         {ing.aisle}
                       </span>
                     </button>
@@ -345,7 +345,7 @@ export default function RecipeDetailPage() {
               <button
                 type="button"
                 onClick={() => handleExportToGroceries(false)}
-                className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--sage)] px-4 text-sm font-bold text-white transition hover:opacity-95"
+                className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--herb-green)] px-4 text-sm font-bold text-white transition hover:opacity-95"
               >
                 <ShoppingBasket className="h-4 w-4" />
                 Send All to Groceries
@@ -354,7 +354,7 @@ export default function RecipeDetailPage() {
                 <button
                   type="button"
                   onClick={() => handleExportToGroceries(true)}
-                  className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border border-[var(--sage)] bg-[var(--sage-soft)] px-4 text-sm font-bold text-[var(--sage)]"
+                  className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border border-[var(--herb-green)] bg-[var(--herb-soft)] px-4 text-sm font-bold text-[var(--herb-green)]"
                 >
                   Send ({selectedIds.length})
                 </button>
@@ -365,10 +365,10 @@ export default function RecipeDetailPage() {
 
         {/* Steps & Chef Notes Column */}
         <section className="space-y-6 lg:col-span-7">
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+          <div className="card-idol rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5 sm:p-6">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-extrabold text-[var(--ink)]">Instructions</h2>
-              <span className="text-xs font-bold text-[var(--ink-muted)]">
+              <h2 className="text-xl font-extrabold text-[var(--text-primary)]">Instructions</h2>
+              <span className="text-xs font-bold text-[var(--text-muted)]">
                 Tap any time pill to start a timer
               </span>
             </div>
@@ -376,7 +376,7 @@ export default function RecipeDetailPage() {
             <ol className="space-y-5">
               {recipe.steps.map((step) => (
                 <li key={step.id} className="flex gap-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-sm font-extrabold text-[var(--accent)]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-sm font-extrabold text-[var(--brand-pink)]">
                     {step.order}
                   </span>
                   <div className="flex-1 space-y-2">
@@ -393,7 +393,7 @@ export default function RecipeDetailPage() {
                       }
                     />
                     {step.tip && (
-                      <div className="rounded-xl bg-[var(--sage-soft)] px-3 py-2 text-xs font-medium text-[var(--sage)]">
+                      <div className="rounded-xl bg-[var(--herb-soft)] px-3 py-2 text-xs font-medium text-[var(--herb-green)]">
                         <strong>Tip:</strong> {step.tip}
                       </div>
                     )}
@@ -404,11 +404,11 @@ export default function RecipeDetailPage() {
           </div>
 
           {/* Personal Chef Notes & Cook Log */}
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+          <div className="card-idol rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-extrabold text-[var(--ink)]">Chef Notes &amp; Log</h2>
-                <p className="text-xs font-medium text-[var(--ink-muted)]">
+                <h2 className="text-xl font-extrabold text-[var(--text-primary)]">Chef Notes &amp; Log</h2>
+                <p className="text-xs font-medium text-[var(--text-muted)]">
                   {recipe.lastCookedAt
                     ? `Cooked ${recipe.cookCount}× · Last cooked ${new Date(recipe.lastCookedAt).toLocaleDateString()}`
                     : 'Not cooked yet — log it when you plate up!'}
@@ -417,7 +417,7 @@ export default function RecipeDetailPage() {
               <button
                 type="button"
                 onClick={() => logCookedToday(recipe.id)}
-                className="min-h-[44px] rounded-xl bg-[var(--sage-soft)] px-4 text-xs font-extrabold text-[var(--sage)] transition hover:bg-[var(--sage)] hover:text-white"
+                className="min-h-[44px] rounded-xl bg-[var(--herb-soft)] px-4 text-xs font-extrabold text-[var(--herb-green)] transition hover:bg-[var(--herb-green)] hover:text-white"
               >
                 + Cooked Today
               </button>
@@ -425,7 +425,7 @@ export default function RecipeDetailPage() {
 
             {/* 1-5 Star Rating */}
             <div className="mb-4 flex items-center gap-1.5">
-              <span className="mr-2 text-xs font-bold text-[var(--ink-muted)]">Your rating:</span>
+              <span className="mr-2 text-xs font-bold text-[var(--text-muted)]">Your rating:</span>
               {[1, 2, 3, 4, 5].map((star) => {
                 const filled = star <= recipe.rating;
                 return (
@@ -433,12 +433,14 @@ export default function RecipeDetailPage() {
                     key={star}
                     type="button"
                     onClick={() => updateRecipe(recipe.id, { rating: star })}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[var(--surface-muted)]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-[var(--butter-soft)]"
                     aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
                   >
                     <Star
                       className={`h-6 w-6 ${
-                        filled ? 'fill-amber-400 text-amber-400' : 'text-[var(--border)]'
+                        filled
+                          ? 'fill-[var(--butter-star)] text-[var(--butter-star)]'
+                          : 'text-[var(--border-soft)]'
                       }`}
                     />
                   </button>
@@ -454,7 +456,7 @@ export default function RecipeDetailPage() {
               }}
               rows={3}
               placeholder="Write your tweaks, substitutions, or serving ideas (auto-saves offline)..."
-              className="w-full resize-y rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)]"
+              className="w-full resize-y rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-3.5 text-sm leading-relaxed text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-pink)]"
             />
           </div>
         </section>

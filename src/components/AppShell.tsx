@@ -51,11 +51,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] md:flex">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] md:flex">
       {/* Desktop Sidebar (max 4 items, flat & calm) */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-r md:border-[var(--border)] md:bg-[var(--surface)] md:px-4 md:py-6">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-r md:border-[var(--border-soft)] md:bg-[var(--bg-surface)] md:px-4 md:py-6">
         <Link href="/" className="mb-8 flex items-center gap-3 px-2">
-          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-[#FFF6F2] p-1 ring-2 ring-[var(--accent)]/25 dark:bg-[#2A2522]">
+          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-[var(--bg-subtle)] p-1 ring-2 ring-[var(--brand-pink)]/30">
             <img
               src="/misanga/misanga-cheer.png"
               alt="Cooking Idol mascot Misanga"
@@ -63,10 +63,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             />
           </div>
           <div>
-            <div className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
+            <div className="text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
               Cooking Idol
             </div>
-            <div className="text-[11px] font-semibold text-[var(--ink-muted)]">
+            <div className="text-[11px] font-semibold text-[var(--text-muted)]">
               with Chef Misanga
             </div>
           </div>
@@ -81,8 +81,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`flex min-h-[52px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold transition ${
                   item.active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--bg-subtle)] text-[var(--brand-pink)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/70 hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -93,8 +93,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span
                     className={`flex h-6 min-w-[24px] items-center justify-center rounded-full px-1.5 text-xs font-extrabold ${
                       item.highlight
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                        : 'bg-[var(--surface-muted)] text-[var(--ink)]'
+                        ? hasAlertingTimer && item.href === '/cook'
+                          ? 'bg-[var(--strawberry-alert)] text-white'
+                          : 'bg-[var(--brand-pink)] text-[var(--brand-pink-ink)]'
+                        : 'bg-[var(--herb-soft)] text-[var(--herb-green)]'
                     }`}
                   >
                     {item.badge}
@@ -105,14 +107,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="mt-6 space-y-2 border-t border-[var(--border)] pt-4">
+        <div className="mt-6 space-y-2 border-t border-[var(--border-soft)] pt-4">
           <button
             type="button"
             onClick={toggleUnitSystem}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-bold text-[var(--ink-secondary)] transition hover:border-[var(--accent)]/40"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-secondary)] transition hover:border-[var(--brand-pink)]/50"
           >
             <span>Default Units</span>
-            <span className="rounded-lg bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--ink)]">
+            <span className="rounded-lg bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-primary)]">
               {unitSystem === 'imperial' ? 'Imperial (°F)' : 'Metric (°C)'}
             </span>
           </button>
@@ -120,13 +122,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-bold text-[var(--ink-secondary)] transition hover:border-[var(--accent)]/40"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-secondary)] transition hover:border-[var(--brand-pink)]/50"
           >
             <span>{theme === 'light' ? 'Light Mode' : 'Dark Mode'}</span>
             {theme === 'light' ? (
-              <Moon className="h-4 w-4 text-[var(--ink-muted)]" />
+              <Moon className="h-4 w-4 text-[var(--text-muted)]" />
             ) : (
-              <Sun className="h-4 w-4 text-amber-400" />
+              <Sun className="h-4 w-4 text-[var(--butter-star)]" />
             )}
           </button>
         </div>
@@ -143,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Bottom Tab Bar (max 4 items) */}
       <nav
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md md:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/95 backdrop-blur-md md:hidden"
         aria-label="Mobile Navigation"
       >
         <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 pt-1.5">
@@ -155,8 +157,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`relative flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-bold transition ${
                   item.active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--bg-subtle)] text-[var(--brand-pink)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span className="relative">
@@ -165,8 +167,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span
                       className={`absolute -top-2 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
                         item.highlight
-                          ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                          : 'bg-[var(--sage)] text-white'
+                          ? hasAlertingTimer && item.href === '/cook'
+                            ? 'bg-[var(--strawberry-alert)] text-white'
+                            : 'bg-[var(--brand-pink)] text-[var(--brand-pink-ink)]'
+                          : 'bg-[var(--herb-green)] text-white'
                       }`}
                     >
                       {item.badge}
