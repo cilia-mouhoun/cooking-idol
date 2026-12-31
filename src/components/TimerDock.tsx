@@ -1,6 +1,6 @@
 'use client';
 
-import { Pause, Play, Timer, X, BellRing } from 'lucide-react';
+import { Pause, Play, Timer, X, Bell } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { formatTimerClock } from '@/lib/parser/timeParser';
 
@@ -13,7 +13,7 @@ export function TimerDock() {
 
   return (
     <div
-      className="fixed bottom-[68px] left-3 z-40 flex max-w-[calc(100vw-80px)] flex-col gap-2 md:bottom-5 md:left-[240px]"
+      className="fixed bottom-16 left-4 z-40 flex max-w-[calc(100vw-88px)] flex-col gap-2 md:bottom-6 md:left-[264px]"
       role="region"
       aria-label="Active cooking timers"
     >
@@ -21,7 +21,7 @@ export function TimerDock() {
         <button
           type="button"
           onClick={dismissDoneTimers}
-          className="font-display self-start rounded-full bg-[var(--strawberry-alert)] px-3 py-1 text-xs font-bold text-white shadow-md"
+          className="self-start rounded-full bg-[var(--clay-alert)] px-3 py-1 text-[11px] font-medium text-[#FFFDFB]"
         >
           Dismiss {doneCount} finished timers
         </button>
@@ -45,17 +45,17 @@ export function TimerDock() {
           return (
             <div
               key={timer.id}
-              className={`card-idol animate-slide-up relative w-[min(330px,calc(100vw-82px))] overflow-hidden rounded-2xl border bg-[var(--bg-surface)] p-2.5 ${
+              className={`card-editorial animate-slide-up relative w-[min(320px,calc(100vw-88px))] overflow-hidden rounded-2xl border bg-[var(--bg-surface)] p-2.5 ${
                 isDone
-                  ? 'timer-alert-pulse border-[var(--strawberry-alert)]'
+                  ? 'timer-alert-pulse border-[var(--clay-alert)]'
                   : 'border-[var(--border-soft)]'
               }`}
             >
-              {/* Subtle progress track */}
-              <div className="absolute inset-x-0 bottom-0 h-1 bg-[var(--bg-subtle)]">
+              {/* Hairline progress track */}
+              <div className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--bg-subtle)]">
                 <div
                   className={`h-full transition-all duration-500 ${
-                    isDone ? 'bg-[var(--strawberry-alert)]' : 'bg-[var(--herb-green)]'
+                    isDone ? 'bg-[var(--clay-alert)]' : 'bg-[var(--sage)]'
                   }`}
                   style={{ width: `${progress}%` }}
                 />
@@ -64,28 +64,28 @@ export function TimerDock() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                       isDone
-                        ? 'bg-[var(--strawberry-alert)] text-white'
-                        : 'bg-[var(--carrot-pop)]/15 text-[var(--carrot-pop)]'
+                        ? 'bg-[var(--clay-alert)] text-[#FFFDFB]'
+                        : 'bg-[var(--honey-soft)] text-[var(--honey)]'
                     }`}
                   >
                     {isDone ? (
-                      <BellRing className="h-4 w-4 animate-bounce" />
+                      <Bell className="h-3.5 w-3.5" strokeWidth={1.6} />
                     ) : (
-                      <Timer className="h-4 w-4" />
+                      <Timer className="h-3.5 w-3.5" strokeWidth={1.5} />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-display truncate text-[11px] font-bold text-[var(--text-primary)]">
+                    <div className="truncate text-[11px] font-medium text-[var(--text-secondary)]">
                       {timer.label}
                     </div>
                     <div
-                      className={`font-display text-sm font-bold tabular-nums leading-tight ${
-                        isDone ? 'text-[var(--strawberry-alert)]' : 'text-[var(--text-primary)]'
+                      className={`font-serif text-sm font-medium tabular-nums leading-tight ${
+                        isDone ? 'text-[var(--clay-alert)]' : 'text-[var(--text-primary)]'
                       }`}
                     >
-                      {isDone ? '00:00 — Done!' : formatTimerClock(timer.remainingSeconds)}
+                      {isDone ? '00:00 · Done' : formatTimerClock(timer.remainingSeconds)}
                     </div>
                   </div>
                 </div>
@@ -94,7 +94,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => adjustTimer(timer.id, 60)}
-                    className="flex h-8 items-center justify-center rounded-full bg-[var(--bg-subtle)] px-2 text-[11px] font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
+                    className="flex h-7 items-center justify-center rounded-full border border-[var(--border-soft)] px-2 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                     title="Add 1 minute"
                   >
                     +1m
@@ -102,7 +102,7 @@ export function TimerDock() {
                   <button
                     type="button"
                     onClick={() => adjustTimer(timer.id, 300)}
-                    className="flex h-8 items-center justify-center rounded-full bg-[var(--bg-subtle)] px-2 text-[11px] font-bold text-[var(--text-primary)] hover:bg-[var(--border-soft)]"
+                    className="flex h-7 items-center justify-center rounded-full border border-[var(--border-soft)] px-2 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                     title="Add 5 minutes"
                   >
                     +5m
@@ -111,19 +111,23 @@ export function TimerDock() {
                     <button
                       type="button"
                       onClick={() => toggleTimerPause(timer.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--herb-soft)] text-[var(--herb-green)] hover:opacity-90"
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sage-soft)] text-[var(--sage)]"
                       aria-label={isPaused ? 'Resume timer' : 'Pause timer'}
                     >
-                      {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                      {isPaused ? (
+                        <Play className="h-3 w-3" strokeWidth={1.6} />
+                      ) : (
+                        <Pause className="h-3 w-3" strokeWidth={1.6} />
+                      )}
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => dismissTimer(timer.id)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                     aria-label="Dismiss timer"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               </div>

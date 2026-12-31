@@ -15,8 +15,8 @@ import {
   RotateCcw,
   Star,
   X,
-  Sparkles,
   BookOpen,
+  Focus,
 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { formatScaledIngredientLine } from '@/lib/units';
@@ -24,7 +24,7 @@ import { matchStepIngredients } from '@/lib/parser/timeParser';
 import { StepText } from '@/components/StepText';
 import { MisangaAvatar } from '@/components/MisangaAvatar';
 
-const CONFETTI_COLORS = ['#D12B72', '#2E74C8', '#2F8540', '#F9D342', '#EE6C29'];
+const CONFETTI_COLORS = ['#B87878', '#D9BEB6', '#6C8B74', '#BD895A', '#E8DDD5'];
 
 export default function CookModePage() {
   const {
@@ -65,7 +65,6 @@ export default function CookModePage() {
     return recipes.find((r) => r.id === activeSession.recipeId) ?? null;
   }, [recipes, activeSession]);
 
-  // Web Screen Wake Lock API lifecycle
   const releaseWakeLock = useCallback(async () => {
     try {
       if (wakeLockSentinelRef.current) {
@@ -114,37 +113,36 @@ export default function CookModePage() {
     };
   }, [activeRecipe, wakeLockOn, requestWakeLock, releaseWakeLock]);
 
-  // Empty state: no active recipe open yet
   if (!activeSession || !activeRecipe) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <div className="card-idol flex flex-col items-center rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-6 py-10 text-center">
+      <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+        <div className="card-editorial flex flex-col items-center rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-6 py-12 text-center">
           <MisangaAvatar state="greeting" size="xl" className="mb-4" />
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Pick a recipe to start cooking
+          <h1 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
+            Choose a recipe to begin
           </h1>
-          <p className="mt-1.5 max-w-md text-sm text-[var(--text-muted)]">
-            Cook Mode keeps your screen awake, enlarges instructions for easy glancing, and lets you juggle multiple dishes in tabs.
+          <p className="mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
+            Focus mode keeps your screen awake, enlarges instructions gently, and lets you cook multiple dishes side by side.
           </p>
 
-          <div className="mt-6 grid w-full max-w-2xl gap-2.5 sm:grid-cols-2">
+          <div className="mt-7 grid w-full max-w-2xl gap-2.5 sm:grid-cols-2">
             {recipes.slice(0, 4).map((recipe) => (
               <button
                 key={recipe.id}
                 type="button"
                 onClick={() => openCookSession(recipe.id)}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-2 text-left transition hover:border-[var(--brand-pink)]"
+                className="flex items-center gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-2 text-left transition hover:border-[var(--accent-primary)]"
               >
                 <img
                   src={recipe.imageUrl}
                   alt={recipe.title}
-                  className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                  className="h-12 w-12 shrink-0 rounded-lg object-cover"
                 />
                 <div className="min-w-0">
-                  <div className="font-display truncate text-sm font-semibold text-[var(--text-primary)]">
+                  <div className="font-serif truncate text-sm font-medium text-[var(--text-primary)]">
                     {recipe.title}
                   </div>
-                  <div className="text-xs font-medium text-[var(--text-muted)]">
+                  <div className="text-xs text-[var(--text-muted)]">
                     {recipe.prepMinutes + recipe.cookMinutes} min · {recipe.steps.length} steps
                   </div>
                 </div>
@@ -154,10 +152,10 @@ export default function CookModePage() {
 
           <Link
             href="/"
-            className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+            className="mt-6 inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-soft)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
-            <BookOpen className="h-4 w-4" />
-            Browse All Recipes
+            <BookOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
+            All recipes
           </Link>
         </div>
       </div>
@@ -216,26 +214,25 @@ export default function CookModePage() {
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Subtle Confetti Overlay on Completion */}
       {(isCompletedView || celebrating) && (
         <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
-          {Array.from({ length: 24 }).map((_, i) => (
+          {Array.from({ length: 22 }).map((_, i) => (
             <span
               key={i}
-              className="confetti-piece absolute top-0 h-3 w-2 rounded-sm"
+              className="confetti-piece absolute top-0 h-2.5 w-1.5 rounded-[2px]"
               style={{
-                left: `${(i * 4.3 + 2) % 96}%`,
+                left: `${(i * 4.5 + 2) % 96}%`,
                 backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-                animationDelay: `${(i % 8) * 0.14}s`,
+                animationDelay: `${(i % 7) * 0.14}s`,
               }}
             />
           ))}
         </div>
       )}
 
-      <div className="mx-auto max-w-4xl px-3 py-4 sm:px-6 sm:py-5">
-        {/* Multi-Recipe Cooking Tabs */}
-        <div className="mb-3.5 flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="mx-auto max-w-4xl px-4 py-5 sm:px-8 sm:py-8">
+        {/* Multi-Recipe Tabs */}
+        <div className="mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
           {cookSessions.map((session) => {
             const rec = recipes.find((r) => r.id === session.recipeId);
             if (!rec) return null;
@@ -243,26 +240,26 @@ export default function CookModePage() {
             return (
               <div
                 key={session.recipeId}
-                className={`flex h-9 shrink-0 items-center rounded-full border pl-3 pr-1 transition ${
+                className={`flex h-8 shrink-0 items-center rounded-full border pl-3 pr-1 transition ${
                   active
-                    ? 'border-[var(--brand-pink)] bg-[var(--bg-subtle)] text-[var(--brand-pink)]'
+                    ? 'border-[var(--accent-primary)]/50 bg-[var(--accent-soft)] text-[var(--text-primary)]'
                     : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setActiveCookTab(session.recipeId)}
-                  className="font-display max-w-[150px] truncate text-xs font-semibold sm:max-w-[190px]"
+                  className="max-w-[155px] truncate text-xs font-medium sm:max-w-[200px]"
                 >
                   {rec.title}
                 </button>
                 <button
                   type="button"
                   onClick={() => closeCookSession(session.recipeId)}
-                  className="ml-1 flex h-6 w-6 items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10"
+                  className="ml-1 flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   aria-label={`Close ${rec.title} tab`}
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3 w-3" strokeWidth={1.5} />
                 </button>
               </div>
             );
@@ -272,41 +269,43 @@ export default function CookModePage() {
             <button
               type="button"
               onClick={() => setPickerOpen(true)}
-              className="font-display flex h-9 shrink-0 items-center gap-1 rounded-full border border-dashed border-[var(--border-soft)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--brand-pink)] hover:text-[var(--brand-pink)]"
+              className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-dashed border-[var(--border-strong)] px-3 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
             >
-              <Plus className="h-3.5 w-3.5" />
-              Add Dish
+              <Plus className="h-3 w-3" strokeWidth={1.5} />
+              Add dish
             </button>
           )}
         </div>
 
-        {/* Sleek Control Bar */}
-        <div className="card-idol mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-2">
+        {/* Quiet Control Strip */}
+        <div className="card-editorial mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            {/* Screen Wake Lock Toggle */}
             <button
               type="button"
               onClick={() => setWakeLockOn((prev) => !prev)}
-              className={`font-display flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+              className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition ${
                 wakeLockOn && wakeLockSupported
-                  ? 'bg-[var(--herb-soft)] text-[var(--herb-green)]'
+                  ? 'bg-[var(--sage-soft)] text-[var(--sage)]'
                   : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
               }`}
               title="Keep device screen awake while cooking"
             >
-              {wakeLockOn ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              {wakeLockOn ? (
+                <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
+              ) : (
+                <EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
+              )}
               <span className="hidden sm:inline">
                 {!wakeLockSupported
-                  ? 'Wake Lock N/A'
+                  ? 'Wake lock N/A'
                   : wakeLockOn
                     ? wakeLockActive
                       ? 'Awake'
-                      : 'Keep Awake'
-                    : 'Awake Off'}
+                      : 'Keep awake'
+                    : 'Awake off'}
               </span>
             </button>
 
-            {/* Focus / Overview Toggle */}
             <button
               type="button"
               onClick={() =>
@@ -315,22 +314,21 @@ export default function CookModePage() {
                   activeSession.viewMode === 'focus' ? 'overview' : 'focus'
                 )
               }
-              className="font-display flex h-8 items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+              className="flex h-8 items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-primary)]"
             >
               {activeSession.viewMode === 'focus' ? (
                 <>
-                  <ListChecks className="h-3.5 w-3.5" />
+                  <ListChecks className="h-3.5 w-3.5" strokeWidth={1.5} />
                   Overview
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Focus Step
+                  <Focus className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  Focus step
                 </>
               )}
             </button>
 
-            {/* Unit Toggle */}
             <button
               type="button"
               onClick={() =>
@@ -338,23 +336,22 @@ export default function CookModePage() {
                   unitSystem: activeSession.unitSystem === 'imperial' ? 'metric' : 'imperial',
                 })
               }
-              className="font-display flex h-8 items-center rounded-full border border-[var(--border-soft)] px-2.5 text-xs font-semibold text-[var(--text-primary)]"
+              className="flex h-8 items-center rounded-full border border-[var(--border-soft)] px-2.5 text-xs font-medium text-[var(--text-secondary)]"
             >
               {activeSession.unitSystem === 'imperial' ? '°F / cups' : '°C / g'}
             </button>
           </div>
 
           <div className="flex items-center gap-1.5">
-            {/* Inline quick scale */}
-            <div className="hidden items-center gap-0.5 rounded-full bg-[var(--bg-subtle)] p-0.5 sm:flex">
+            <div className="hidden items-center gap-0.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-0.5 sm:flex">
               {[0.5, 1, 2].map((mult) => (
                 <button
                   key={mult}
                   type="button"
                   onClick={() => updateCookSession(activeRecipe.id, { scaleMultiplier: mult })}
-                  className={`font-display h-7 rounded-full px-2.5 text-xs font-semibold ${
+                  className={`h-7 rounded-full px-2.5 text-[11px] font-medium ${
                     Math.abs(activeSession.scaleMultiplier - mult) < 0.01
-                      ? 'bg-[var(--brand-pink)] text-[var(--brand-pink-ink)]'
+                      ? 'bg-[var(--accent-primary)] text-[var(--accent-ink)]'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >
@@ -363,117 +360,115 @@ export default function CookModePage() {
               ))}
             </div>
 
-            {/* 1-Tap Ingredients Drawer */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="font-display flex h-8 items-center gap-1.5 rounded-full bg-[var(--misanga-sky)] px-3 text-xs font-semibold text-[var(--misanga-blue)] transition hover:opacity-90"
+              className="flex h-8 items-center gap-1.5 rounded-full bg-[var(--bg-blush)] px-3 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--accent-soft)]"
             >
-              <List className="h-3.5 w-3.5" />
+              <List className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.5} />
               Ingredients ({activeSession.checkedIngredientIds.length}/{activeRecipe.ingredients.length})
             </button>
           </div>
         </div>
 
-        {/* Recipe Heading & Progress Track */}
-        <div className="mb-4">
+        {/* Title & Hairline Progress */}
+        <div className="mb-5">
           <div className="flex items-baseline justify-between gap-3">
             <Link
               href={`/recipes/${activeRecipe.id}`}
-              className="font-display truncate text-lg font-bold tracking-tight text-[var(--text-primary)] hover:text-[var(--brand-pink)]"
+              className="font-serif truncate text-xl font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
             >
               {activeRecipe.title}
             </Link>
-            <span className="font-display shrink-0 text-xs font-bold text-[var(--herb-green)]">
-              {completedCount}/{totalSteps} done · Serves {scaledServings}
+            <span className="shrink-0 text-xs text-[var(--text-muted)]">
+              {completedCount}/{totalSteps} done · {scaledServings} servings
             </span>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          <div className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
             <div
-              className="h-full rounded-full bg-[var(--herb-green)] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--sage)] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>
 
-        {/* Dish Completed Celebration View */}
+        {/* Completion View */}
         {isCompletedView ? (
-          <section className="card-idol rounded-3xl border-2 border-[var(--herb-green)] bg-[var(--bg-surface)] p-6 text-center sm:p-8">
-            <MisangaAvatar state="completed" size="xl" className="mx-auto mb-3" />
-            <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              Bravo, Chef!
+          <section className="card-editorial rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-7 text-center sm:p-10">
+            <MisangaAvatar state="completed" size="xl" className="mx-auto mb-4" />
+            <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)]">
+              Bon appétit
             </h2>
-            <p className="mt-1.5 text-sm font-medium text-[var(--text-secondary)]">
-              You finished <strong>{activeRecipe.title}</strong>. Plate it up and enjoy!
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              You finished <span className="font-medium text-[var(--text-primary)]">{activeRecipe.title}</span>.
             </p>
 
-            <div className="mt-5 flex items-center justify-center gap-1.5">
+            <div className="mt-5 flex items-center justify-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
                   onClick={() => updateRecipe(activeRecipe.id, { rating: star })}
-                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--butter-soft)]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--honey-soft)]"
                   aria-label={`Rate ${star} stars`}
                 >
                   <Star
-                    className={`h-6 w-6 ${
+                    className={`h-5 w-5 ${
                       star <= activeRecipe.rating
-                        ? 'fill-[var(--butter-star)] text-[var(--butter-star)]'
-                        : 'text-[var(--border-soft)]'
+                        ? 'fill-[var(--honey)] text-[var(--honey)]'
+                        : 'text-[var(--border-strong)]'
                     }`}
+                    strokeWidth={1.5}
                   />
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <div className="mt-6 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => logCookedToday(activeRecipe.id)}
-                className="h-10 rounded-full bg-[var(--herb-green)] px-5 text-sm font-bold text-white shadow-sm"
+                className="h-9 rounded-full bg-[var(--sage)] px-5 text-[13px] font-medium tracking-wide text-[#FFFDFB]"
               >
-                Log Cooked Today
+                Log cooked today
               </button>
               <button
                 type="button"
                 onClick={() => resetCookSession(activeRecipe.id)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-soft)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Cook Again
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                Cook again
               </button>
             </div>
           </section>
         ) : activeSession.viewMode === 'focus' && currentStep ? (
-          /* Focused Single-Step Card (Clean, Swipeable, Cozy & Refined) */
           <section
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`card-idol rounded-3xl border-2 bg-[var(--bg-surface)] p-5 transition sm:p-7 ${
-              isStepDone ? 'border-[var(--herb-green)]' : 'border-[var(--border-soft)]'
+            className={`card-editorial rounded-2xl border bg-[var(--bg-surface)] p-6 transition sm:p-8 ${
+              isStepDone ? 'border-[var(--sage)]/60' : 'border-[var(--border-soft)]'
             }`}
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-display inline-flex h-8 items-center justify-center rounded-full bg-[var(--brand-pink)] px-3.5 text-xs font-bold text-[var(--brand-pink-ink)]">
-                Step {safeIndex + 1} / {totalSteps}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-serif text-sm italic text-[var(--accent-primary)]">
+                Step {safeIndex + 1} of {totalSteps}
               </span>
               <button
                 type="button"
                 onClick={() => toggleSessionStep(activeRecipe.id, currentStep.id)}
-                className={`font-display flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
+                className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
                   isStepDone
-                    ? 'border-[var(--herb-green)] bg-[var(--herb-green)] text-white'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--herb-green)]'
+                    ? 'border-[var(--sage)] bg-[var(--sage)] text-[#FFFDFB]'
+                    : 'border-[var(--border-soft)] text-[var(--text-secondary)] hover:border-[var(--sage)]'
                 }`}
               >
-                <Check className="h-3.5 w-3.5" />
-                {isStepDone ? 'Done!' : 'Mark Done'}
+                <Check className="h-3.5 w-3.5" strokeWidth={1.6} />
+                {isStepDone ? 'Completed' : 'Mark done'}
               </button>
             </div>
 
-            {/* Readable High-Contrast Instruction */}
-            <div className={`my-5 ${isStepDone ? 'opacity-65 line-through decoration-2' : ''}`}>
+            <div className={`my-6 ${isStepDone ? 'opacity-55 line-through decoration-1' : ''}`}>
               <StepText
                 instruction={currentStep.instruction}
                 unitSystem={activeSession.unitSystem}
@@ -489,10 +484,9 @@ export default function CookModePage() {
               />
             </div>
 
-            {/* Inline Relevant Ingredients */}
             {stepIngredients.length > 0 && (
-              <div className="mb-5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-3.5">
-                <div className="font-display mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="mb-6 border-t border-[var(--border-soft)] pt-4">
+                <div className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   For this step
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -508,14 +502,16 @@ export default function CookModePage() {
                         key={ing.id}
                         type="button"
                         onClick={() => toggleSessionIngredient(activeRecipe.id, ing.id)}
-                        className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
+                        className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
                           checked
-                            ? 'border-[var(--herb-green)]/50 bg-[var(--herb-soft)] text-[var(--herb-green)] line-through'
-                            : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                            ? 'border-[var(--sage)]/40 bg-[var(--sage-soft)] text-[var(--sage)] line-through'
+                            : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
                         }`}
                       >
                         {fmt.amount && (
-                          <strong className="font-extrabold text-[var(--brand-pink)]">{fmt.amount}</strong>
+                          <strong className="font-semibold text-[var(--accent-primary)]">
+                            {fmt.amount}
+                          </strong>
                         )}
                         <span>{fmt.name}</span>
                       </button>
@@ -526,50 +522,50 @@ export default function CookModePage() {
             )}
 
             {currentStep.tip && (
-              <div className="mb-5 rounded-2xl bg-[var(--herb-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--herb-green)] sm:text-sm">
-                <strong className="font-display">Chef Tip:</strong> {currentStep.tip}
+              <div className="mb-6 rounded-xl bg-[var(--sage-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--sage)] sm:text-[13px]">
+                <span className="font-serif italic">Note: </span>
+                {currentStep.tip}
               </div>
             )}
 
-            {/* Refined Prev / Next Navigation (capped at h-11 / 44px) */}
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
+            {/* Refined Navigation (max h-11 / 44px) */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => goStep(safeIndex - 1)}
                 disabled={safeIndex === 0}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-5 text-sm font-bold text-[var(--text-primary)] transition hover:border-[var(--brand-pink)]/50 disabled:opacity-40"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-5 text-[13px] font-medium tracking-wide text-[var(--text-primary)] transition hover:border-[var(--border-strong)] disabled:opacity-35"
               >
-                <ChevronLeft className="h-4 w-4" />
-                Prev Step
+                <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+                Previous
               </button>
 
               {safeIndex < totalSteps - 1 ? (
                 <button
                   type="button"
                   onClick={() => goStep(safeIndex + 1)}
-                  className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-pink)] px-5 text-sm font-bold text-[var(--brand-pink-ink)] shadow-sm transition hover:bg-[var(--brand-pink-hover)]"
+                  className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-[13px] font-medium tracking-wide text-[var(--accent-ink)] transition hover:bg-[var(--accent-primary-hover)]"
                 >
-                  Next Step
-                  <ChevronRight className="h-4 w-4" />
+                  Next step
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleFinishDish}
-                  className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--herb-green)] px-5 text-sm font-bold text-white shadow-sm"
+                  className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--sage)] px-5 text-[13px] font-medium tracking-wide text-[#FFFDFB]"
                 >
-                  <Check className="h-4 w-4" />
-                  Finish Dish!
+                  <Check className="h-4 w-4" strokeWidth={1.6} />
+                  Finish dish
                 </button>
               )}
             </div>
 
-            <p className="mt-3 text-center text-[11px] font-semibold text-[var(--text-muted)]">
-              Swipe left or right on this card to switch steps
+            <p className="mt-3.5 text-center text-[11px] text-[var(--text-muted)]">
+              Swipe left or right to move between steps
             </p>
           </section>
         ) : (
-          /* Overview Checklist View */
           <section className="space-y-2.5">
             {activeRecipe.steps.map((step, idx) => {
               const done = activeSession.completedStepIds.includes(step.id);
@@ -577,24 +573,24 @@ export default function CookModePage() {
                 <div
                   key={step.id}
                   onClick={() => toggleSessionStep(activeRecipe.id, step.id)}
-                  className={`card-idol flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 transition ${
+                  className={`card-editorial flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition ${
                     done
-                      ? 'border-[var(--herb-green)] bg-[var(--herb-soft)]/55'
+                      ? 'border-[var(--sage)]/50 bg-[var(--sage-soft)]/50'
                       : 'border-[var(--border-soft)] bg-[var(--bg-surface)]'
                   }`}
                 >
                   <button
                     type="button"
                     aria-label={`Mark step ${idx + 1} ${done ? 'incomplete' : 'done'}`}
-                    className={`font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                    className={`font-serif flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs italic transition ${
                       done
-                        ? 'bg-[var(--herb-green)] text-white'
-                        : 'bg-[var(--bg-subtle)] text-[var(--brand-pink)]'
+                        ? 'bg-[var(--sage)] text-[#FFFDFB]'
+                        : 'bg-[var(--bg-subtle)] text-[var(--accent-primary)]'
                     }`}
                   >
-                    {done ? <Check className="h-4 w-4" /> : step.order}
+                    {done ? <Check className="h-3.5 w-3.5" strokeWidth={1.8} /> : step.order}
                   </button>
-                  <div className={`flex-1 ${done ? 'opacity-65 line-through' : ''}`}>
+                  <div className={`flex-1 ${done ? 'opacity-55 line-through' : ''}`}>
                     <StepText
                       instruction={step.instruction}
                       unitSystem={activeSession.unitSystem}
@@ -616,57 +612,56 @@ export default function CookModePage() {
             <button
               type="button"
               onClick={handleFinishDish}
-              className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--herb-green)] px-5 text-sm font-bold text-white shadow-sm"
+              className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--sage)] px-5 text-[13px] font-medium tracking-wide text-[#FFFDFB]"
             >
-              <Check className="h-4 w-4" />
-              Complete Dish!
+              <Check className="h-4 w-4" strokeWidth={1.6} />
+              Complete dish
             </button>
           </section>
         )}
       </div>
 
-      {/* Slide-Up Ingredients Drawer */}
+      {/* Ingredients Drawer */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#2D2320]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
           onClick={() => setDrawerOpen(false)}
         >
           <div
-            className="animate-slide-up max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5 shadow-2xl sm:rounded-3xl"
+            className="animate-slide-up max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5 sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-                  Mise en Place
+                <h2 className="font-serif text-lg font-medium text-[var(--text-primary)]">
+                  Mise en place
                 </h2>
-                <p className="text-xs font-semibold text-[var(--text-muted)]">
-                  Scaled for {scaledServings} servings ·{' '}
+                <p className="text-xs text-[var(--text-muted)]">
+                  {scaledServings} servings ·{' '}
                   {activeSession.unitSystem === 'imperial' ? 'Imperial' : 'Metric'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] text-[var(--text-muted)]"
                 aria-label="Close ingredients drawer"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Serving Scaler inside drawer */}
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-canvas)] p-2">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-3">
               <div className="flex gap-1">
                 {[0.5, 1, 2].map((mult) => (
                   <button
                     key={mult}
                     type="button"
                     onClick={() => updateCookSession(activeRecipe.id, { scaleMultiplier: mult })}
-                    className={`font-display h-8 rounded-full px-3 text-xs font-semibold ${
+                    className={`h-8 rounded-full border px-3 text-xs font-medium ${
                       Math.abs(activeSession.scaleMultiplier - mult) < 0.01
-                        ? 'bg-[var(--brand-pink)] text-[var(--brand-pink-ink)]'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                        : 'border-[var(--border-soft)] text-[var(--text-secondary)]'
                     }`}
                   >
                     {mult === 0.5 ? '½×' : `${mult}×`}
@@ -680,22 +675,22 @@ export default function CookModePage() {
                     const next = Math.max(1, Math.round(activeRecipe.servings * activeSession.scaleMultiplier) - 1);
                     updateCookSession(activeRecipe.id, { scaleMultiplier: next / activeRecipe.servings });
                   }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)]"
                   aria-label="Decrease servings"
                 >
-                  <Minus className="h-3.5 w-3.5" />
+                  <Minus className="h-3 w-3" strokeWidth={1.5} />
                 </button>
-                <span className="font-display min-w-[30px] text-center text-sm font-bold">{scaledServings}</span>
+                <span className="min-w-[28px] text-center text-xs font-semibold">{scaledServings}</span>
                 <button
                   type="button"
                   onClick={() => {
                     const next = Math.round(activeRecipe.servings * activeSession.scaleMultiplier) + 1;
                     updateCookSession(activeRecipe.id, { scaleMultiplier: next / activeRecipe.servings });
                   }}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)]"
                   aria-label="Increase servings"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-3 w-3" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -713,22 +708,24 @@ export default function CookModePage() {
                     <button
                       type="button"
                       onClick={() => toggleSessionIngredient(activeRecipe.id, ing.id)}
-                      className="flex min-h-[44px] w-full items-center gap-3 py-2 text-left"
+                      className="flex min-h-[42px] w-full items-center gap-3 py-2 text-left"
                     >
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border ${
                           checked
-                            ? 'border-[var(--herb-green)] bg-[var(--herb-green)] text-white'
-                            : 'border-[var(--border-soft)]'
+                            ? 'border-[var(--sage)] bg-[var(--sage)] text-[#FFFDFB]'
+                            : 'border-[var(--border-strong)]'
                         }`}
                       >
-                        {checked && <Check className="h-3.5 w-3.5" />}
+                        {checked && <Check className="h-2.5 w-2.5" strokeWidth={2.2} />}
                       </span>
-                      <span className={`text-sm ${checked ? 'opacity-50 line-through' : ''}`}>
+                      <span className={`text-sm ${checked ? 'opacity-45 line-through' : ''}`}>
                         {fmt.amount && (
-                          <strong className="mr-1.5 font-extrabold text-[var(--brand-pink)]">{fmt.amount}</strong>
+                          <strong className="mr-1.5 font-semibold text-[var(--accent-primary)]">
+                            {fmt.amount}
+                          </strong>
                         )}
-                        <span className="font-semibold">{fmt.name}</span>
+                        <span>{fmt.name}</span>
                         {fmt.prepNote && (
                           <span className="text-xs text-[var(--text-muted)]">, {fmt.prepNote}</span>
                         )}
@@ -745,23 +742,23 @@ export default function CookModePage() {
       {/* Multi-Recipe Tab Picker Modal */}
       {pickerOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D2320]/35 p-4 backdrop-blur-[2px]"
           onClick={() => setPickerOpen(false)}
         >
           <div
-            className="animate-slide-up max-h-[80vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5 shadow-2xl"
+            className="animate-slide-up max-h-[80vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-                Open Another Recipe Tab
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-serif text-lg font-medium text-[var(--text-primary)]">
+                Add another dish
               </h2>
               <button
                 type="button"
                 onClick={() => setPickerOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--bg-subtle)]"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] text-[var(--text-muted)]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             </div>
             <div className="space-y-2">
@@ -775,18 +772,18 @@ export default function CookModePage() {
                       openCookSession(recipe.id);
                       setPickerOpen(false);
                     }}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-2 text-left hover:border-[var(--brand-pink)]"
+                    className="flex w-full items-center gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-2 text-left hover:border-[var(--accent-primary)]"
                   >
                     <img
                       src={recipe.imageUrl}
                       alt={recipe.title}
-                      className="h-11 w-11 shrink-0 rounded-xl object-cover"
+                      className="h-11 w-11 shrink-0 rounded-lg object-cover"
                     />
                     <div className="min-w-0">
-                      <div className="font-display truncate text-sm font-semibold text-[var(--text-primary)]">
+                      <div className="font-serif truncate text-sm font-medium text-[var(--text-primary)]">
                         {recipe.title}
                       </div>
-                      <div className="text-xs font-medium text-[var(--text-muted)]">
+                      <div className="text-xs text-[var(--text-muted)]">
                         {recipe.prepMinutes + recipe.cookMinutes}m · {recipe.steps.length} steps
                       </div>
                     </div>

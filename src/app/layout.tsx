@@ -1,28 +1,28 @@
 import type { Metadata, Viewport } from 'next';
-import { Fredoka, Nunito } from 'next/font/google';
+import { Fraunces, DM_Sans } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/store/AppContext';
 import { AppShell } from '@/components/AppShell';
 import { ServiceWorkerRegistrar } from '@/components/ServiceWorkerRegistrar';
 
-const fredoka = Fredoka({
+const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-fredoka',
+  style: ['normal', 'italic'],
+  variable: '--font-fraunces',
   display: 'swap',
 });
 
-const nunito = Nunito({
+const dmSans = DM_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-nunito',
+  weight: ['400', '500', '600'],
+  variable: '--font-dm-sans',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Cooking Idol — Cozy Kitchen Companion with Misanga',
+  title: 'Cooking Idol — Personal Cookbook',
   description:
-    'A cozy, personal cooking companion with interactive Chef Misanga, dainty kitchen controls, smart multi-timers, fraction scaling, unit conversion, and aisle-grouped groceries.',
+    'A serene, personal cookbook with interactive companion Misanga, focus Cook Mode, contextual multi-timers, fraction scaling, and aisle-grouped groceries.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -37,8 +37,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFF7FA' },
-    { media: '(prefers-color-scheme: dark)', color: '#1B1317' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF6F2' },
+    { media: '(prefers-color-scheme: dark)', color: '#1B1615' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -53,10 +53,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fredoka.variable} ${nunito.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased selection:bg-[var(--bg-subtle)] selection:text-[var(--brand-pink)]">
+      <body className="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)]">
         <AppProvider>
           <ServiceWorkerRegistrar />
           <AppShell>{children}</AppShell>

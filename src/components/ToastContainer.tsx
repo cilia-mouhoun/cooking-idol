@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
+import { Check, Info, AlertCircle, X } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 
 export function ToastContainer() {
@@ -16,14 +16,14 @@ export function ToastContainer() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="card-idol animate-slide-up pointer-events-auto flex max-w-xs items-center gap-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-3 text-sm font-semibold text-[var(--text-primary)]"
+          className="card-editorial animate-slide-up pointer-events-auto flex max-w-xs items-center gap-2.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-2 text-[13px] font-medium text-[var(--text-primary)]"
         >
           {toast.tone === 'success' ? (
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--herb-green)]" />
+            <Check className="h-3.5 w-3.5 shrink-0 text-[var(--sage)]" strokeWidth={1.8} />
           ) : toast.tone === 'warning' ? (
-            <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--carrot-pop)]" />
+            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[var(--honey)]" strokeWidth={1.6} />
           ) : (
-            <Info className="h-5 w-5 shrink-0 text-[var(--misanga-blue)]" />
+            <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" strokeWidth={1.6} />
           )}
           <span className="flex-1 leading-snug">{toast.text}</span>
           <button
@@ -32,7 +32,7 @@ export function ToastContainer() {
             className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             aria-label="Dismiss message"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3 w-3" strokeWidth={1.5} />
           </button>
         </div>
       ))}

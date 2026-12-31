@@ -10,7 +10,6 @@ import {
   Loader2,
   PenLine,
   Save,
-  Sparkles,
   Timer,
   Trash2,
 } from 'lucide-react';
@@ -154,7 +153,7 @@ function AddRecipeContent() {
       setSourceUrl(d.sourceUrl);
       setTab('manual');
     } catch {
-      setImportError('Network error while contacting the recipe importer. Use Quick Paste instead!');
+      setImportError('Network error while contacting the recipe importer. Use manual entry instead.');
     } finally {
       setImporting(false);
     }
@@ -174,7 +173,7 @@ function AddRecipeContent() {
     const payload = {
       title: title.trim(),
       description:
-        description.trim() || `Delicious homemade ${title.trim().toLowerCase()}.`,
+        description.trim() || `Homemade ${title.trim().toLowerCase()}.`,
       imageUrl: imageUrl.trim() || '/recipes/tuscan-chicken.jpg',
       prepMinutes: Math.max(0, Number(prepMinutes) || 0),
       cookMinutes: Math.max(0, Number(cookMinutes) || 0),
@@ -206,55 +205,55 @@ function AddRecipeContent() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 lg:px-8">
-      <header className="mb-5">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          {existingRecipe ? 'Edit Recipe' : 'Add or Import Recipe'}
-        </h1>
-        <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-          Zero blog bloat. Import from a URL or add your own recipe with a photo from your device.
+    <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-10">
+      <header className="mb-6 border-b border-[var(--border-soft)] pb-5">
+        <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+          Cookbook Entry
         </p>
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+          {existingRecipe ? 'Edit recipe' : 'Add a recipe'}
+        </h1>
       </header>
 
       {!existingRecipe && (
-        <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-full bg-[var(--bg-subtle)] p-1">
+        <div className="mb-6 inline-flex rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] p-0.5">
           <button
             type="button"
             onClick={() => setTab('url')}
-            className={`font-display flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition ${
+            className={`flex h-8 items-center gap-1.5 rounded-full px-4 text-xs font-medium transition ${
               tab === 'url'
-                ? 'bg-[var(--bg-surface)] text-[var(--brand-pink)] shadow-sm'
-                : 'text-[var(--text-muted)]'
+                ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Link2 className="h-4 w-4" />
-            Import from URL
+            <Link2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+            From URL
           </button>
           <button
             type="button"
             onClick={() => setTab('manual')}
-            className={`font-display flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition ${
+            className={`flex h-8 items-center gap-1.5 rounded-full px-4 text-xs font-medium transition ${
               tab === 'manual'
-                ? 'bg-[var(--bg-surface)] text-[var(--brand-pink)] shadow-sm'
-                : 'text-[var(--text-muted)]'
+                ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <PenLine className="h-4 w-4" />
-            Manual / Quick Paste
+            <PenLine className="h-3.5 w-3.5" strokeWidth={1.5} />
+            Manual entry
           </button>
         </div>
       )}
 
       {tab === 'url' ? (
-        <section className="card-idol rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5">
-          <div className="mb-4 flex items-center gap-3.5">
+        <section className="card-editorial rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-6">
+          <div className="mb-5 flex items-center gap-4">
             <MisangaAvatar state={importing ? 'cooking' : 'greeting'} size="md" />
             <div>
-              <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-                1-Tap Recipe Extractor
+              <h2 className="font-serif text-lg font-medium text-[var(--text-primary)]">
+                Import from link
               </h2>
-              <p className="text-xs text-[var(--text-muted)]">
-                Reads Schema.org recipe data directly — skips ads and parses every ingredient cleanly.
+              <p className="text-xs text-[var(--text-secondary)]">
+                Extracts clean structured ingredients and method without ads or clutter.
               </p>
             </div>
           </div>
@@ -266,40 +265,31 @@ function AddRecipeContent() {
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://www.example.com/recipes/garlic-pasta"
-              className="h-10 w-full rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-4 text-sm font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-pink)]"
+              className="h-10 w-full rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-4 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)]"
             />
 
             <button
               type="submit"
               disabled={importing}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--brand-pink)] px-5 text-sm font-semibold text-[var(--brand-pink-ink)] shadow-sm transition hover:bg-[var(--brand-pink-hover)] disabled:opacity-70"
+              className="flex h-9 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-[13px] font-medium tracking-wide text-[var(--accent-ink)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-65"
             >
-              {importing ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Misanga is reading the recipe...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  Extract Clean Recipe
-                </>
-              )}
+              {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {importing ? 'Reading recipe...' : 'Extract recipe'}
             </button>
           </form>
 
           {importError && (
-            <div className="mt-4 rounded-2xl border border-[var(--strawberry-alert)]/40 bg-[var(--strawberry-alert)]/10 p-3.5">
-              <div className="flex items-start gap-2 text-xs font-semibold text-[var(--strawberry-alert)] sm:text-sm">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="mt-4 rounded-xl border border-[var(--clay-alert)]/30 bg-[var(--accent-soft)] p-3.5">
+              <div className="flex items-start gap-2 text-xs text-[var(--clay-alert)]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
                 <div className="space-y-2">
                   <p>{importError}</p>
                   <button
                     type="button"
                     onClick={() => setTab('manual')}
-                    className="h-8 rounded-full bg-[var(--strawberry-alert)] px-3 text-xs font-bold text-white"
+                    className="h-8 rounded-full border border-[var(--clay-alert)]/40 bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--clay-alert)]"
                   >
-                    Switch to Quick Paste →
+                    Switch to manual entry
                   </button>
                 </div>
               </div>
@@ -309,20 +299,20 @@ function AddRecipeContent() {
       ) : (
         <form
           onSubmit={handleSave}
-          className="card-idol space-y-4 rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-4 sm:p-6"
+          className="card-editorial space-y-5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-5 sm:p-6"
         >
-          {/* Recipe Photo Upload from Device (IndexedDB + Canvas Compression) */}
+          {/* Device Photo Upload (Canvas compression -> IndexedDB) */}
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Recipe Photo
+              <label className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                Photograph
               </label>
               <button
                 type="button"
                 onClick={() => setShowUrlField((v) => !v)}
-                className="text-xs font-semibold text-[var(--misanga-blue)] hover:underline"
+                className="text-xs text-[var(--accent-primary)] hover:underline"
               >
-                {showUrlField ? 'Hide URL field' : 'Or paste an image URL'}
+                {showUrlField ? 'Hide URL' : 'Use image URL'}
               </button>
             </div>
 
@@ -336,7 +326,7 @@ function AddRecipeContent() {
             />
 
             {imageUrl ? (
-              <div className="overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)]">
+              <div className="overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)]">
                 <div className="relative aspect-[16/9] max-h-56 w-full overflow-hidden bg-[var(--bg-subtle)]">
                   <img
                     src={imageUrl}
@@ -345,26 +335,26 @@ function AddRecipeContent() {
                   />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 p-2.5">
-                  <span className="text-xs font-semibold text-[var(--herb-green)]">
+                  <span className="text-xs text-[var(--sage)]">
                     {imageUrl.startsWith('data:image/')
-                      ? 'Compressed & ready to save offline'
+                      ? 'Compressed & stored offline'
                       : 'Image attached'}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--brand-pink)]"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                     >
-                      <Camera className="h-3.5 w-3.5" />
+                      <Camera className="h-3 w-3" strokeWidth={1.5} />
                       Change Photo
                     </button>
                     <button
                       type="button"
                       onClick={() => setImageUrl('')}
-                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--strawberry-alert)] hover:bg-[var(--strawberry-alert)]/10"
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--clay-alert)] hover:bg-[var(--accent-soft)]"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3 w-3" strokeWidth={1.5} />
                       Remove
                     </button>
                   </div>
@@ -387,29 +377,28 @@ function AddRecipeContent() {
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition ${
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center transition ${
                   dragging
-                    ? 'border-[var(--brand-pink)] bg-[var(--bg-subtle)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] hover:border-[var(--brand-pink-light)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent-primary)]'
                 }`}
               >
                 {compressing ? (
-                  <div className="flex flex-col items-center gap-2 text-[var(--brand-pink)]">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                    <span className="font-display text-sm font-semibold">
-                      Compressing photo nicely...
-                    </span>
+                  <div className="flex items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Optimizing photo...
                   </div>
                 ) : (
                   <>
-                    <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--brand-pink)]">
-                      <ImagePlus className="h-5 w-5" />
-                    </div>
-                    <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+                    <ImagePlus
+                      className="mb-2 h-5 w-5 text-[var(--accent-primary)]"
+                      strokeWidth={1.4}
+                    />
+                    <p className="font-serif text-sm font-medium text-[var(--text-primary)]">
                       Choose Photo from Device
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                      Tap to browse your camera roll or drag &amp; drop (auto-resized to save space)
+                      Gallery, camera roll, or drag &amp; drop
                     </p>
                   </>
                 )}
@@ -417,9 +406,7 @@ function AddRecipeContent() {
             )}
 
             {photoError && (
-              <p className="mt-1.5 text-xs font-semibold text-[var(--strawberry-alert)]">
-                {photoError}
-              </p>
+              <p className="mt-1.5 text-xs text-[var(--clay-alert)]">{photoError}</p>
             )}
 
             {showUrlField && (
@@ -428,15 +415,15 @@ function AddRecipeContent() {
                 value={imageUrl.startsWith('data:image/') ? '' : imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://example.com/my-dish.jpg"
-                className="mt-2 h-9 w-full rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="mt-2 h-9 w-full rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Recipe Title *
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                Title *
               </label>
               <input
                 type="text"
@@ -444,25 +431,25 @@ function AddRecipeContent() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Weeknight Garlic Butter Shrimp"
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Short Description
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                Short note
               </label>
               <input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="A bright, zesty skillet dinner ready in 15 minutes."
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                placeholder="Bright, delicate, ready in fifteen minutes."
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div>
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 Prep (min)
               </label>
               <input
@@ -470,12 +457,12 @@ function AddRecipeContent() {
                 min={0}
                 value={prepMinutes}
                 onChange={(e) => setPrepMinutes(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div>
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 Cook (min)
               </label>
               <input
@@ -483,12 +470,12 @@ function AddRecipeContent() {
                 min={0}
                 value={cookMinutes}
                 onChange={(e) => setCookMinutes(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div>
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 Servings
               </label>
               <input
@@ -496,39 +483,38 @@ function AddRecipeContent() {
                 min={1}
                 value={servings}
                 onChange={(e) => setServings(Number(e.target.value))}
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div>
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 Cuisine
               </label>
               <input
                 type="text"
                 value={cuisine}
                 onChange={(e) => setCuisine(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Tags (comma separated)
+              <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                Tags
               </label>
               <input
                 type="text"
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
                 placeholder="Dinner, Quick, Vegetarian"
-                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+                className="h-10 w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
               />
             </div>
           </div>
 
-          {/* Ingredients Multi-Line Paste */}
           <div>
-            <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
               Ingredients (one per line) *
             </label>
             <textarea
@@ -536,40 +522,27 @@ function AddRecipeContent() {
               rows={5}
               value={ingredientsText}
               onChange={(e) => setIngredientsText(e.target.value)}
-              placeholder={'1 lb chicken breast, diced\n2 tbsp olive oil\n3 cloves garlic, minced\n1 yellow onion'}
-              className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+              placeholder={'1 lb chicken breast, diced\n2 tbsp olive oil\n3 cloves garlic, minced'}
+              className="w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
             />
             {parsedIngredientsPreview.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {parsedIngredientsPreview.slice(0, 8).map((ing) => (
-                  <span
-                    key={ing.id}
-                    className="font-display rounded-full bg-[var(--herb-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--herb-green)]"
-                  >
-                    {ing.quantity ?? ''} {ing.unit ?? ''} {ing.canonicalName} · {ing.aisle}
-                  </span>
-                ))}
-                {parsedIngredientsPreview.length > 8 && (
-                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
-                    +{parsedIngredientsPreview.length - 8} more
-                  </span>
-                )}
-              </div>
+              <p className="mt-1.5 text-xs text-[var(--sage)]">
+                Parsed {parsedIngredientsPreview.length} structured ingredient{parsedIngredientsPreview.length > 1 ? 's' : ''}.
+              </p>
             )}
           </div>
 
-          {/* Steps Multi-Line Paste */}
           <div>
-            <label className="font-display mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Steps (one per line — timers auto-detect!) *
+            <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              Method (one step per line) *
             </label>
             <textarea
               required
               rows={5}
               value={stepsText}
               onChange={(e) => setStepsText(e.target.value)}
-              placeholder={'Heat 2 tbsp olive oil over medium heat.\nSauté onion for 4 minutes until soft.\nSimmer sauce for 15 minutes until glossy.'}
-              className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--brand-pink)]"
+              placeholder={'Warm 2 tbsp olive oil over medium heat.\nSimmer gently for 15 minutes until glossy.'}
+              className="w-full rounded-xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-3 text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
             />
             {parsedStepsPreview.some((s) => s.timers.length > 0) && (
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -577,9 +550,9 @@ function AddRecipeContent() {
                   s.timers.map((t) => (
                     <span
                       key={`${s.id}-${t.id}`}
-                      className="font-display inline-flex items-center gap-1 rounded-full bg-[var(--carrot-pop)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--carrot-pop)]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[var(--honey-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--honey)]"
                     >
-                      <Timer className="h-3 w-3" />
+                      <Timer className="h-3 w-3" strokeWidth={1.5} />
                       {t.label} ({t.matchedText})
                     </span>
                   ))
@@ -591,10 +564,10 @@ function AddRecipeContent() {
           <button
             type="submit"
             disabled={compressing}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--brand-pink)] px-5 text-sm font-bold text-[var(--brand-pink-ink)] shadow-sm transition hover:bg-[var(--brand-pink-hover)] disabled:opacity-60"
+            className="flex h-9 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 text-[13px] font-medium tracking-wide text-[var(--accent-ink)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
           >
-            <Save className="h-4 w-4" />
-            {existingRecipe ? 'Save Changes' : 'Save Recipe Offline'}
+            <Save className="h-3.5 w-3.5" strokeWidth={1.5} />
+            {existingRecipe ? 'Save changes' : 'Save recipe'}
           </button>
         </form>
       )}
@@ -606,8 +579,8 @@ export default function AddRecipePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex max-w-3xl items-center justify-center px-6 py-20 text-sm font-bold text-[var(--text-muted)]">
-          Loading editor...
+        <div className="mx-auto flex max-w-3xl items-center justify-center px-6 py-20 text-sm text-[var(--text-muted)]">
+          Loading...
         </div>
       }
     >

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cooking-idol-v2';
+const CACHE_NAME = 'cooking-idol-v3';
 
 const PRECACHE_ASSETS = [
   '/',

@@ -3,72 +3,68 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-nunito), ui-rounded, sans-serif;
-  --font-display: var(--font-fredoka), ui-rounded, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
 }
 
 :root {
-  /* Surfaces */
-  --bg-canvas: #FFF7FA;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #FFF0F6;
-  --border-soft: #F5D5E4;
+  /* Nude & Linen Surfaces */
+  --bg-canvas: #FAF6F2;       /* Warm Oat Milk / Linen */
+  --bg-surface: #FFFDFB;      /* Soft Alabaster Ivory */
+  --bg-subtle: #F3EBE4;       /* Warm Sand / Cashmere */
+  --bg-blush: #F6EAE8;        /* Whisper Dusty Blush */
+  --border-soft: #E8DDD5;     /* Hairline Warm Taupe */
+  --border-strong: #D9C9BE;
 
-  /* Text (WCAG AAA/AA on light) */
-  --text-primary: #3A2520;
-  --text-secondary: #7C5C55;
-  --text-muted: #A6867F;
+  /* Refined Editorial Ink */
+  --text-primary: #2D2320;    /* Deep Espresso */
+  --text-secondary: #6F5E58;  /* Warm Mushroom Taupe */
+  --text-muted: #A3928B;      /* Soft Almond */
 
-  /* Brand & Character Accents */
-  --brand-pink: #D12B72;
-  --brand-pink-hover: #B51F60;
-  --brand-pink-light: #F263A3;
-  --brand-pink-ink: #FFFFFF;
-  --misanga-blue: #2E74C8;
-  --misanga-sky: #EBF4FF;
+  /* Feminine Dusty Rose Accents */
+  --accent-primary: #B87878;       /* Dusty Rose / Muted Mauve */
+  --accent-primary-hover: #9F6262; /* Deeper Rose Clay */
+  --accent-soft: #F4E6E5;          /* Pale Rose Nude */
+  --accent-nude: #D9BEB6;          /* Nude Blush */
+  --accent-ink: #FFFDFB;
 
-  /* Culinary Semantic Colors */
-  --herb-green: #2F8540;
-  --herb-soft: #EAF8EC;
-  --butter-star: #F9D342;
-  --butter-soft: #FFF6CC;
-  --carrot-pop: #EE6C29;
-  --strawberry-alert: #DC3545;
+  /* Muted Organic Semantics (Never Loud or Neon) */
+  --sage: #6C8B74;            /* Muted Eucalyptus (Checked / Success) */
+  --sage-soft: #EEF3EF;
+  --honey: #BD895A;           /* Warm Caramel (Active Timers / Highlights) */
+  --honey-soft: #F9F1E8;
+  --clay-alert: #B85B5B;      /* Muted Rose-Red (Alerts / Delete) */
 
-  /* Soft Pink-Tinted Elevation */
-  --card-shadow: 0 6px 20px rgba(209, 43, 114, 0.07);
+  /* Ultra-subtle editorial elevation */
+  --card-shadow: 0 2px 12px rgba(45, 35, 32, 0.04);
 }
 
 .dark {
-  /* Evening Berry Cocoa Surfaces */
-  --bg-canvas: #1B1317;
-  --bg-surface: #281D23;
-  --bg-subtle: #33242C;
-  --border-soft: #45313C;
+  /* Velvet Espresso & Dusty Rose Evening Mode */
+  --bg-canvas: #1B1615;
+  --bg-surface: #251F1D;
+  --bg-subtle: #2F2724;
+  --bg-blush: #352928;
+  --border-soft: #3D3330;
+  --border-strong: #50433F;
 
-  /* Text */
-  --text-primary: #FFF4F8;
-  --text-secondary: #C9AEB9;
-  --text-muted: #987A86;
+  --text-primary: #F5ECE7;
+  --text-secondary: #BFAEA7;
+  --text-muted: #8C7B74;
 
-  /* Luminous Dark Mode Accents */
-  --brand-pink: #F25C9C;
-  --brand-pink-hover: #FF75B0;
-  --brand-pink-light: #FF99C5;
-  --brand-pink-ink: #1B1317;
-  --misanga-blue: #69AEF8;
-  --misanga-sky: #1E2E42;
+  --accent-primary: #D49A9A;
+  --accent-primary-hover: #E1AEAE;
+  --accent-soft: #382828;
+  --accent-nude: #594441;
+  --accent-ink: #1B1615;
 
-  /* Culinary Semantic Colors */
-  --herb-green: #56C26A;
-  --herb-soft: #1B3321;
-  --butter-star: #F9D857;
-  --butter-soft: #3B3219;
-  --carrot-pop: #FA874B;
-  --strawberry-alert: #F25C69;
+  --sage: #89AD92;
+  --sage-soft: #222E25;
+  --honey: #D9A679;
+  --honey-soft: #332920;
+  --clay-alert: #D67A7A;
 
-  /* Evening Elevation */
-  --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -89,20 +85,20 @@ button,
 input,
 textarea,
 select {
-  font-family: var(--font-nunito), ui-rounded, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
 }
 
 h1,
 h2,
 h3,
 h4,
-.font-display {
-  font-family: var(--font-fredoka), ui-rounded, sans-serif;
-  letter-spacing: -0.01em;
+.font-serif {
+  font-family: var(--font-fraunces), Georgia, serif;
+  letter-spacing: -0.015em;
 }
 
-/* Cozy Cooking Idol card elevation */
-.card-idol {
+/* Editorial hairline elevation */
+.card-editorial {
   box-shadow: var(--card-shadow);
 }
 
@@ -111,7 +107,7 @@ h4,
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Smooth custom scrollbar */
+/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -121,101 +117,68 @@ h4,
   border-radius: 999px;
 }
 
-/* Interactive SVG Misanga animations */
-@keyframes misanga-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
-}
-
-@keyframes misanga-bob {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-2.5px) rotate(1.5deg); }
+/* Storybook Misanga micro-animations */
+@keyframes misanga-breathe {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-2.5px) scale(1.015); }
 }
 
 @keyframes misanga-hop {
-  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  20% { transform: translateY(2px) scale(1.08, 0.92) rotate(-3deg); }
-  45% { transform: translateY(-10px) scale(0.96, 1.06) rotate(4deg); }
-  70% { transform: translateY(-3px) scale(1.03, 0.97) rotate(-2deg); }
-  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  0% { transform: translateY(0) scale(1, 1); }
+  22% { transform: translateY(1.5px) scale(1.05, 0.95); }
+  50% { transform: translateY(-7px) scale(0.97, 1.04); }
+  78% { transform: translateY(-1.5px) scale(1.02, 0.98); }
+  100% { transform: translateY(0) scale(1, 1); }
 }
 
 @keyframes misanga-wiggle {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  18% { transform: rotate(-9deg) scale(1.05); }
-  36% { transform: rotate(9deg) scale(1.05); }
-  54% { transform: rotate(-6deg) scale(1.03); }
-  72% { transform: rotate(6deg) scale(1.03); }
-}
-
-@keyframes misanga-celebrate {
-  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-  25% { transform: translateY(-9px) scale(1.06) rotate(-4deg); }
-  50% { transform: translateY(-3px) scale(1.04) rotate(4deg); }
-  75% { transform: translateY(-7px) scale(1.06) rotate(-2deg); }
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-6deg); }
+  40% { transform: rotate(6deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(4deg); }
 }
 
 @keyframes misanga-blink {
-  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
-  46%, 94% { transform: scaleY(0.12); }
+  0%, 46%, 50%, 94%, 98%, 100% { transform: scaleY(1); }
+  48%, 96% { transform: scaleY(0.1); }
 }
 
-@keyframes misanga-sparkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(12deg); }
-}
-
-.misanga-float {
-  animation: misanga-float 3.2s ease-in-out infinite;
-}
-.misanga-bob {
-  animation: misanga-bob 2.2s ease-in-out infinite;
+.misanga-breathe {
+  animation: misanga-breathe 3.8s ease-in-out infinite;
 }
 .misanga-hop {
   animation: misanga-hop 0.62s cubic-bezier(0.28, 0.84, 0.42, 1) both;
 }
 .misanga-wiggle {
-  animation: misanga-wiggle 0.85s ease-in-out infinite;
-}
-.misanga-celebrate {
-  animation: misanga-celebrate 1.45s ease-in-out infinite;
+  animation: misanga-wiggle 0.9s ease-in-out infinite;
 }
 .misanga-eye-blink {
   transform-box: fill-box;
   transform-origin: center;
-  animation: misanga-blink 4.8s ease-in-out infinite;
-}
-.misanga-sparkle-1 {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: misanga-sparkle 2.2s ease-in-out infinite;
-}
-.misanga-sparkle-2 {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: misanga-sparkle 2.6s ease-in-out 0.8s infinite;
+  animation: misanga-blink 4.2s ease-in-out infinite;
 }
 
-/* Confetti animation for completed dishes */
-@keyframes confetti-fall {
-  0% {
-    opacity: 1;
-    transform: translateY(-12px) rotate(0deg) scale(1);
-  }
-  100% {
+/* Smooth fade/slide for tip card & tip cycling */
+@keyframes tip-fade-in {
+  from {
     opacity: 0;
-    transform: translateY(150px) rotate(520deg) scale(0.75);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.confetti-piece {
-  animation: confetti-fall 2.4s ease-out forwards;
+.tip-fade-in {
+  animation: tip-fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.98);
+    transform: translateY(12px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -227,34 +190,46 @@ h4,
   animation: slide-up 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Delicate confetti for completed dishes */
+@keyframes confetti-fall {
+  0% {
+    opacity: 0.95;
+    transform: translateY(-10px) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(140px) rotate(420deg) scale(0.75);
+  }
+}
+
+.confetti-piece {
+  animation: confetti-fall 2.6s ease-out forwards;
+}
+
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.42); }
-  70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(184, 91, 91, 0.36); }
+  70% { box-shadow: 0 0 0 10px rgba(184, 91, 91, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(184, 91, 91, 0); }
 }
 
 .timer-alert-pulse {
-  animation: pulse-ring 1.5s ease-out infinite;
+  animation: pulse-ring 1.6s ease-out infinite;
 }
 
-/* Cook Mode readability typography */
+/* Cook Mode refined readability typography */
 .cook-instruction {
-  font-size: clamp(1.18rem, 2.2vw, 1.38rem);
-  line-height: 1.62;
+  font-size: clamp(1.15rem, 2.1vw, 1.32rem);
+  line-height: 1.65;
   letter-spacing: -0.005em;
   color: var(--text-primary);
 }
 
-/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .misanga-float,
-  .misanga-bob,
+  .misanga-breathe,
   .misanga-hop,
   .misanga-wiggle,
-  .misanga-celebrate,
   .misanga-eye-blink,
-  .misanga-sparkle-1,
-  .misanga-sparkle-2,
+  .tip-fade-in,
   .confetti-piece,
   .timer-alert-pulse {
     animation: none !important;

@@ -24,8 +24,8 @@ export function StepText({
     <p
       className={
         isCook
-          ? 'cook-instruction font-medium'
-          : 'text-[15px] leading-relaxed text-[var(--text-secondary)]'
+          ? 'cook-instruction font-normal'
+          : 'text-[14.5px] leading-relaxed text-[var(--text-secondary)]'
       }
     >
       {tokens.map((token, idx) => {
@@ -38,12 +38,12 @@ export function StepText({
                 e.stopPropagation();
                 onStartTimer?.(token.label, token.durationSeconds);
               }}
-              className={`font-display mx-1 inline-flex items-center gap-1 rounded-full border border-[var(--brand-pink)]/35 bg-[var(--bg-subtle)] font-semibold text-[var(--brand-pink)] transition hover:bg-[var(--brand-pink)] hover:text-[var(--brand-pink-ink)] active:scale-95 ${
-                isCook ? 'h-9 px-3 text-sm' : 'h-7 px-2.5 text-xs'
+              className={`mx-1 inline-flex items-center gap-1 rounded-full border border-[var(--honey)]/35 bg-[var(--honey-soft)] font-medium text-[var(--honey)] transition hover:bg-[var(--honey)] hover:text-[#FFFDFB] active:scale-95 ${
+                isCook ? 'h-8 px-3 text-[13px]' : 'h-6 px-2 text-[11.5px]'
               }`}
               title={`Start timer: ${token.label}`}
             >
-              <Timer className={isCook ? 'h-3.5 w-3.5 shrink-0' : 'h-3 w-3 shrink-0'} />
+              <Timer className="h-3 w-3 shrink-0" strokeWidth={1.6} />
               <span>{token.value}</span>
             </button>
           );
@@ -53,9 +53,7 @@ export function StepText({
           return (
             <strong
               key={idx}
-              className={`font-display rounded-md bg-[var(--misanga-sky)] px-1.5 py-0.5 font-semibold text-[var(--misanga-blue)] ${
-                isCook ? 'text-[0.95em]' : 'text-[0.92em]'
-              }`}
+              className="rounded-md bg-[var(--bg-blush)] px-1.5 py-0.5 font-medium text-[var(--accent-primary)]"
             >
               {token.value}
             </strong>
@@ -64,7 +62,7 @@ export function StepText({
 
         if (token.type === 'quantity') {
           return (
-            <strong key={idx} className="font-extrabold text-[var(--text-primary)]">
+            <strong key={idx} className="font-semibold text-[var(--text-primary)]">
               {token.value}
             </strong>
           );
