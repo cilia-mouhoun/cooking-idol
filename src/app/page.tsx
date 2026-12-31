@@ -1,24 +1,54 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowRight,
   Check,
   Flame,
   Heart,
   Moon,
   Search,
   Settings,
+  Shuffle,
+  Star,
   Sun,
   X,
 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { searchAndRankRecipes } from '@/lib/search/fridgeSearch';
-import { MisangaAvatar } from '@/components/MisangaAvatar';
+import { buildShuffledTipQueue, CookingTip } from '@/data/cookingTips';
+import { getTimeAwareGreeting } from '@/lib/misanga';
+import { MisangaMascot } from '@/components/MisangaMascot';
+import {
+  CroissantBerryDoodle,
+  ScallopedBorder,
+  SparkleCluster,
+  SteamingMugDoodle,
+} from '@/components/illustrations/KitchenDoodles';
+import {
+  CookbookIcon,
+  CupcakeIcon,
+  EggTimerIcon,
+  RibbonHeartIcon,
+  SteamingPanIcon,
+} from '@/components/illustrations/CategoryIcons';
+import {
+  EmptyFavoritesCard,
+  EmptySearchScene,
+} from '@/components/illustrations/EmptyStateIllustrations';
 
 const QUICK_FRIDGE_CHIPS = ['chicken', 'garlic', 'spinach', 'salmon', 'onion', 'butter', 'tomato'];
-const FILTER_TABS = ['All', 'Favorites', 'Quick', 'Vegetarian', 'Baking'] as const;
-type FilterTab = (typeof FILTER_TABS)[number];
+
+type FilterTab = 'All' | 'Favorites' | 'Quick' | 'Savory' | 'Sweet';
+
+const FILTER_CONFIG: Array<{ id: FilterTab; label: string; icon: React.ReactNode }> = [
+  { id: 'All', label: 'All Recipes', icon: <CookbookIcon size={19} /> },
+  { id: 'Favorites', label: 'Favorites', icon: <RibbonHeartIcon size={19} /> },
+  { id: 'Quick', label: 'Quick', icon: <EggTimerIcon size={19} /> },
+  { id: 'Savory', label: 'Savory', icon: <SteamingPanIcon size={19} /> },
+  { id: 'Sweet', label: 'Sweet', icon: <CupcakeIcon size={19} /> },
+];
 
 export default function HomePage() {
   const {
@@ -31,8 +61,71 @@ export default function HomePage() {
     toggleFavorite,
     setSettingsOpen,
   } = useApp();
+
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All');
+  const [greeting, setGreeting] = useState('Welcome to my kitchen corner!');
+
+  // Interactive Misanga Kitchen Corner tip deck
+  const [tipQueue, setTipQueue] = useState<CookingTip[]>(() => buildShuffledTipQueue());
+  const [tipCursor, setTipCursor] = useState(-1); // -1 = warm greeting shown first
+  const [tipVersion, setTipVersion] = useState(0);
+  const [hopping, setHopping] = useState(false);
+  const [happyEyes, setHappyEyes] = useState(false);
+  const [surpriseId, setSurpriseId] = useState<string | null>(null);
+  const [surprisePulse, setSurprisePulse] = useState(0);
+
+  const animRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setGreeting(getTimeAwareGreeting());
+    return () => {
+      if (animRef.current) clearTimeout(animRef.current);
+    };
+  }, []);
+
+  const triggerJoyfulHop = useCallback(() => {
+    if (animRef.current) clearTimeout(animRef.current);
+    setHopping(false);
+    setHappyEyes(true);
+    requestAnimationFrame(() => {
+      setHopping(true);
+      animRef.current = setTimeout(() => {
+        setHopping(false);
+        setHappyEyes(false);
+      }, 650);
+    });
+  }, []);
+
+  const handleMisangaClick = () => {
+    triggerJoyfulHop();
+    const nextIdx = tipCursor + 1;
+    if (nextIdx >= tipQueue.length) {
+      const prevId = tipCursor >= 0 ? tipQueue[tipCursor]?.id : undefined;
+      setTipQueue(buildShuffledTipQueue('', prevId));
+      setTipCursor(0);
+    } else {
+      setTipCursor(nextIdx);
+    }
+    setTipVersion((v) => v + 1);
+  };
+
+  const handleSurpriseMe = () => {
+    if (recipes.length === 0) return;
+    triggerJoyfulHop();
+    const candidates =
+      recipes.length > 1 ? recipes.filter((r) => r.id !== surpriseId) : recipes;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    setActiveFilter('All');
+    setQuery('');
+    setSurpriseId(picked.id);
+    setSurprisePulse((n) => n + 1);
+  };
+
+  const surpriseRecipe = useMemo(
+    () => (surpriseId ? recipes.find((r) => r.id === surpriseId) ?? null : null),
+    [recipes, surpriseId]
+  );
 
   const favoriteCount = useMemo(
     () => recipes.filter((r) => Boolean(r.isFavorite)).length,
@@ -43,9 +136,11 @@ export default function HomePage() {
     const byTab = recipes.filter((r) => {
       if (activeFilter === 'Favorites') return Boolean(r.isFavorite);
       if (activeFilter === 'Quick') return r.prepMinutes + r.cookMinutes <= 25;
-      if (activeFilter === 'Vegetarian') return r.tags.some((t) => t.toLowerCase() === 'vegetarian');
-      if (activeFilter === 'Baking') {
+      if (activeFilter === 'Sweet') {
         return r.tags.some((t) => ['baking', 'dessert', 'sweet'].includes(t.toLowerCase()));
+      }
+      if (activeFilter === 'Savory') {
+        return !r.tags.some((t) => ['baking', 'dessert', 'sweet'].includes(t.toLowerCase()));
       }
       return true;
     });
@@ -65,10 +160,12 @@ export default function HomePage() {
     }
   };
 
+  const activeTip = tipCursor >= 0 ? tipQueue[tipCursor] : null;
+
   return (
-    <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-7 sm:py-8">
       {/* Compact Mobile Header */}
-      <div className="mb-6 flex items-center justify-between md:hidden">
+      <div className="mb-4 flex items-center justify-between md:hidden">
         <span className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)]">
           Cooking Idol
         </span>
@@ -76,7 +173,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={toggleUnitSystem}
-            className="flex h-8 items-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-medium text-[var(--text-secondary)]"
+            className="flex h-8 items-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--misanga-blue)]"
             aria-label="Toggle unit system"
           >
             {unitSystem === 'imperial' ? '°F' : '°C'}
@@ -88,9 +185,9 @@ export default function HomePage() {
             aria-label="Toggle dark mode"
           >
             {theme === 'light' ? (
-              <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <Moon className="h-3.5 w-3.5" strokeWidth={1.6} />
             ) : (
-              <Sun className="h-3.5 w-3.5 text-[var(--honey)]" strokeWidth={1.5} />
+              <Sun className="h-3.5 w-3.5 text-[var(--butter-honey)]" strokeWidth={1.6} />
             )}
           </button>
           <button
@@ -99,99 +196,169 @@ export default function HomePage() {
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
             aria-label="Open settings and backup"
           >
-            <Settings className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <Settings className="h-3.5 w-3.5" strokeWidth={1.6} />
           </button>
         </div>
       </div>
 
-      {/* Serene Editorial Header (No Fake Dashboards or Stat Banners) */}
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-soft)] pb-6">
-        <div>
-          <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
-            Personal Kitchen Archive
-          </p>
-          <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-[38px]">
-            Recipes
-          </h1>
-        </div>
+      {/* Misanga's Kitchen Corner — Prominent Interactive Home Screen Companion */}
+      <section className="card-storybook notebook-dots relative mb-7 overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-surface)]">
+        <ScallopedBorder />
 
-        {cookSessions.length > 0 && (
-          <Link
-            href="/cook"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-4 text-[13px] font-medium tracking-wide text-[var(--text-primary)] transition hover:bg-[var(--accent-primary)] hover:text-[var(--accent-ink)]"
-          >
-            <Flame className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.5} />
-            Resume cooking
-          </Link>
-        )}
-      </header>
+        {/* Decorative hand-drawn doodles tucked gently in corners */}
+        <CroissantBerryDoodle className="pointer-events-none absolute right-5 bottom-3 hidden opacity-85 lg:block" />
+        <SparkleCluster className="pointer-events-none absolute top-6 right-6 hidden sm:block" />
 
-      {/* Clean Search & Minimal Filter Tabs */}
-      <section className="mb-8 space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-md">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-              strokeWidth={1.5}
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search recipes or ingredients..."
-              className="h-10 w-full rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] pr-9 pl-10 text-[13px] font-normal text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)]"
-              aria-label="Search recipes or ingredients"
-            />
-            {query && (
+        <div className="relative flex flex-col gap-4 px-5 pt-3 pb-5 sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-5">
+          {/* Interactive Blue Misanga right on Home */}
+          <div className="flex shrink-0 items-end justify-center gap-1 self-center sm:self-end">
+            <SteamingMugDoodle className="mb-1 hidden sm:block" />
+            <button
+              type="button"
+              onClick={handleMisangaClick}
+              aria-label="Tap Chef Misanga for a cooking tip"
+              title="Tap me for a kitchen tip!"
+              className="group relative flex h-[112px] w-[112px] items-center justify-center rounded-full border-2 border-[var(--border-soft)] bg-[var(--misanga-sky)] p-1 transition hover:border-[var(--misanga-blue-light)] active:scale-95"
+            >
+              <MisangaMascot
+                mood={activeTip ? 'tip' : 'happy'}
+                size={98}
+                hopping={hopping}
+                happyEyes={happyEyes}
+              />
+            </button>
+          </div>
+
+          {/* Cozy Speech Bubble & Actions */}
+          <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
+            <div className="relative inline-block w-full max-w-xl rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-4 py-3 text-left sm:rounded-tl-md">
+              <div key={tipVersion} className="tip-fade-in">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="font-serif text-xs italic text-[var(--misanga-blue)]">
+                    {activeTip ? `Misanga's note · ${activeTip.category}` : "Misanga's Kitchen Corner"}
+                  </span>
+                  {activeTip && (
+                    <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                      {tipCursor + 1}/{tipQueue.length}
+                    </span>
+                  )}
+                </div>
+
+                {activeTip ? (
+                  <>
+                    <p className="font-serif text-[16px] font-medium leading-snug text-[var(--text-primary)]">
+                      {activeTip.title}
+                    </p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                      {activeTip.tip}
+                    </p>
+                  </>
+                ) : (
+                  <h1 className="font-serif text-xl font-medium leading-snug text-[var(--text-primary)] sm:text-2xl">
+                    {greeting}
+                  </h1>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleMisangaClick}
+                  className="mt-1.5 text-[11.5px] font-semibold text-[var(--misanga-blue)] hover:underline"
+                >
+                  {activeTip ? 'Tap Misanga for another tip' : 'Tap Misanga for a cozy kitchen tip'}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <button
                 type="button"
-                onClick={() => setQuery('')}
-                className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-                aria-label="Clear search"
+                onClick={handleSurpriseMe}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--misanga-blue)] px-4 text-[13px] font-bold text-[#FFFDFB] shadow-xs transition hover:opacity-92 active:scale-95"
               >
-                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Shuffle className="h-3.5 w-3.5" strokeWidth={2} />
+                Surprise Me
               </button>
-            )}
-          </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {FILTER_TABS.map((tab) => {
-              const isFav = tab === 'Favorites';
-              const active = activeFilter === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveFilter(tab)}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium tracking-wide transition ${
-                    active
-                      ? 'bg-[var(--text-primary)] text-[var(--bg-surface)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                  }`}
+              {cookSessions.length > 0 && (
+                <Link
+                  href="/cook"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent-rose)] px-4 text-[13px] font-bold text-[var(--accent-rose-ink)] transition hover:bg-[var(--accent-rose-hover)]"
                 >
-                  {isFav && (
-                    <Heart
-                      className={`h-3 w-3 ${
-                        active
-                          ? 'fill-current'
-                          : 'text-[var(--accent-primary)]'
-                      }`}
-                      strokeWidth={1.5}
-                    />
-                  )}
-                  <span>{tab}</span>
-                  {isFav && favoriteCount > 0 && (
-                    <span className="opacity-70">{favoriteCount}</span>
-                  )}
-                </button>
-              );
-            })}
+                  <Flame className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  Resume Cook
+                </Link>
+              )}
+
+              {surpriseRecipe && (
+                <Link
+                  key={surprisePulse}
+                  href={`/recipes/${surpriseRecipe.id}`}
+                  className="tip-fade-in inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--butter-honey)]/60 bg-[var(--butter-soft)] px-3.5 text-xs font-bold text-[#6E4F0E] transition hover:border-[var(--butter-honey)] dark:text-[var(--butter-honey)]"
+                >
+                  <span>Tonight: {surpriseRecipe.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                </Link>
+              )}
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Quiet Pantry/Fridge Quick Filter */}
+      {/* Search & Custom Illustrated Category Filter Pills */}
+      <section className="mb-6 space-y-3">
+        <div className="relative max-w-lg">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+            strokeWidth={1.7}
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search recipes or ingredients..."
+            className="card-storybook h-10 w-full rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] pr-9 pl-10 text-sm font-medium text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--misanga-blue)]"
+            aria-label="Search recipes or ingredients"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+              aria-label="Clear search"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {FILTER_CONFIG.map((tab) => {
+            const active = activeFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveFilter(tab.id)}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold transition ${
+                  active
+                    ? 'border-[var(--misanga-blue)] bg-[var(--misanga-sky)] text-[var(--misanga-blue)] shadow-xs'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--misanga-blue-light)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+                {tab.id === 'Favorites' && favoriteCount > 0 && (
+                  <span className="ml-0.5 rounded-full bg-[var(--accent-rose-soft)] px-1.5 text-[10px] font-bold text-[var(--accent-rose)]">
+                    {favoriteCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
+          <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Pantry
           </span>
           {QUICK_FRIDGE_CHIPS.map((chip) => {
@@ -205,13 +372,13 @@ export default function HomePage() {
                 key={chip}
                 type="button"
                 onClick={() => handleToggleChip(chip)}
-                className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium capitalize transition ${
+                className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold capitalize transition ${
                   selected
-                    ? 'border-[var(--sage)] bg-[var(--sage-soft)] text-[var(--sage)]'
-                    : 'border-[var(--border-soft)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                    ? 'check-pop border-[var(--herb-green)] bg-[var(--herb-soft)] text-[var(--herb-green)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--herb-green)]/50'
                 }`}
               >
-                {selected && <Check className="h-3 w-3" strokeWidth={1.7} />}
+                {selected && <Check className="h-3 w-3" strokeWidth={2} />}
                 {chip}
               </button>
             );
@@ -219,64 +386,76 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Photography-First Editorial Recipe Grid */}
+      {/* Storybook Recipe Grid OR Illustrated Empty States */}
       {filteredRecipes.length === 0 ? (
-        <div className="card-editorial flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-16 text-center">
-          <MisangaAvatar state="empty" size="xl" className="mb-4" />
-          <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
-            {activeFilter === 'Favorites' ? 'No saved favorites yet' : 'No matching recipes'}
+        <div className="card-storybook flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border-soft)] bg-[var(--bg-surface)] px-6 py-14 text-center">
+          {activeFilter === 'Favorites' ? <EmptyFavoritesCard /> : <EmptySearchScene />}
+          <h2 className="font-serif mt-4 text-xl font-medium text-[var(--text-primary)]">
+            {activeFilter === 'Favorites' ? 'No favorite recipes yet' : 'No matching dishes found'}
           </h2>
           <p className="mt-1.5 max-w-sm text-sm text-[var(--text-secondary)]">
             {activeFilter === 'Favorites'
-              ? 'Tap the heart on any dish to keep your most-loved recipes together here.'
-              : `Nothing matched "${query}". Try fewer ingredients or add a new recipe to your collection.`}
+              ? 'Tap the little heart on any recipe card to tie your everyday favorites together here.'
+              : `Misanga searched everywhere for "${query}". Try fewer ingredients or add a new recipe!`}
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={() => {
                 setQuery('');
                 setActiveFilter('All');
               }}
-              className="h-9 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-[13px] font-medium tracking-wide text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="h-9 rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-4 text-[13px] font-semibold text-[var(--text-primary)] hover:border-[var(--misanga-blue-light)]"
             >
-              Reset filters
+              Show all recipes
             </button>
             <Link
               href="/add"
-              className="inline-flex h-9 items-center rounded-full bg-[var(--accent-primary)] px-4 text-[13px] font-medium tracking-wide text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)]"
+              className="inline-flex h-9 items-center rounded-full bg-[var(--accent-rose)] px-4 text-[13px] font-bold text-[var(--accent-rose-ink)] hover:bg-[var(--accent-rose-hover)]"
             >
               Add recipe
             </Link>
           </div>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filteredRecipes.map(({ recipe, matchPercentage }) => {
             const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
             const fav = Boolean(recipe.isFavorite);
+            const isSurprised = surpriseId === recipe.id;
+
             return (
               <article
                 key={recipe.id}
-                className="card-editorial group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] transition hover:border-[var(--border-strong)]"
+                className={`card-storybook card-storybook-hover group flex flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] ${
+                  isSurprised
+                    ? 'border-[var(--butter-honey)] ring-2 ring-[var(--butter-honey)]/45'
+                    : 'border-[var(--border-soft)]'
+                }`}
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-[var(--bg-subtle)]">
                   <Link href={`/recipes/${recipe.id}`} className="block h-full w-full">
                     <img
                       src={recipe.imageUrl}
                       alt={recipe.title}
-                      className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]"
                     />
                   </Link>
 
-                  {/* Quiet match indicator shown ONLY during active ingredient search */}
-                  {matchPercentage !== null && (
-                    <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[var(--bg-surface)]/92 px-2.5 py-0.5 text-[11px] font-medium text-[var(--sage)] backdrop-blur-sm">
-                      {matchPercentage}% match
-                    </span>
-                  )}
+                  <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+                    {isSurprised && (
+                      <span className="rounded-full bg-[var(--butter-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[#6E4F0E] shadow-xs">
+                        Misanga&apos;s Pick
+                      </span>
+                    )}
+                    {matchPercentage !== null && (
+                      <span className="rounded-full bg-[var(--herb-green)] px-2.5 py-0.5 text-[11px] font-bold text-[#FFFDFB] shadow-xs">
+                        {matchPercentage}% match
+                      </span>
+                    )}
+                  </div>
 
-                  {/* Delicate corner favorite heart */}
+                  {/* Tactile Corner Favorite Heart */}
                   <button
                     type="button"
                     onClick={(e) => {
@@ -289,24 +468,31 @@ export default function HomePage() {
                         ? `Remove ${recipe.title} from favorites`
                         : `Save ${recipe.title} to favorites`
                     }
-                    className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)]/80 bg-[var(--bg-surface)]/88 backdrop-blur-sm transition hover:bg-[var(--bg-surface)] active:scale-95"
+                    className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)]/92 shadow-xs backdrop-blur-sm transition hover:scale-110 active:scale-95"
                   >
                     <Heart
-                      className={`h-3.5 w-3.5 transition ${
+                      className={`h-4 w-4 transition ${
                         fav
-                          ? 'fill-[var(--accent-primary)] text-[var(--accent-primary)]'
+                          ? 'check-pop fill-[var(--accent-rose)] text-[var(--accent-rose)]'
                           : 'text-[var(--text-secondary)]'
                       }`}
-                      strokeWidth={1.5}
+                      strokeWidth={1.7}
                     />
                   </button>
+
+                  {recipe.rating > 0 && (
+                    <div className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[var(--butter-soft)]/95 px-2 py-0.5 text-[11px] font-bold text-[#6E4F0E] shadow-xs">
+                      <Star className="h-3 w-3 fill-[var(--butter-honey)] text-[var(--butter-honey)]" />
+                      {recipe.rating}
+                    </div>
+                  )}
                 </div>
 
                 <Link href={`/recipes/${recipe.id}`} className="flex flex-1 flex-col p-4">
-                  <h2 className="font-serif line-clamp-2 text-[18px] font-medium leading-snug text-[var(--text-primary)] transition group-hover:text-[var(--accent-primary)]">
+                  <h2 className="font-serif line-clamp-2 text-[17.5px] font-medium leading-snug text-[var(--text-primary)] transition group-hover:text-[var(--misanga-blue)]">
                     {recipe.title}
                   </h2>
-                  <p className="mt-1.5 text-[12.5px] font-normal text-[var(--text-muted)]">
+                  <p className="mt-1.5 text-xs font-semibold text-[var(--text-muted)]">
                     {totalMinutes} min · {recipe.servings} servings
                   </p>
                 </Link>

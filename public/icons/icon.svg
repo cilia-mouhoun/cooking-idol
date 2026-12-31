@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="116" fill="#FAF6F2"/>
-  <rect x="28" y="28" width="456" height="456" rx="94" stroke="#E8DDD5" stroke-width="10"/>
-  <path d="M168 308h176v40a20 20 0 0 1-20 20H188a20 20 0 0 1-20-20v-40Z" fill="#FFFDFB" stroke="#B87878" stroke-width="14"/>
-  <path d="M162 292c-34-8-56-38-56-72 0-40 32-74 74-74 8 0 16 1 24 4 14-26 42-44 74-44 38 0 70 25 80 60 32 7 54 36 54 68 0 38-30 68-66 72v-14H162v0Z" fill="#FFFDFB" stroke="#B87878" stroke-width="14" stroke-linejoin="round"/>
-  <line x1="176" y1="308" x2="336" y2="308" stroke="#D9BEB6" stroke-width="12" stroke-linecap="round"/>
-  <circle cx="256" cy="338" r="8" fill="#B87878"/>
+  <rect width="512" height="512" rx="116" fill="#FAF5F0"/>
+  <rect x="26" y="26" width="460" height="460" rx="94" stroke="#E8DCD4" stroke-width="10"/>
+  <path d="M168 308h176v40a20 20 0 0 1-20 20H188a20 20 0 0 1-20-20v-40Z" fill="#FFFDFB" stroke="#332521" stroke-width="14"/>
+  <path d="M162 292c-34-8-56-38-56-72 0-40 32-74 74-74 8 0 16 1 24 4 14-26 42-44 74-44 38 0 70 25 80 60 32 7 54 36 54 68 0 38-30 68-66 72v-14H162v0Z" fill="#FFFDFB" stroke="#332521" stroke-width="14" stroke-linejoin="round"/>
+  <rect x="174" y="294" width="164" height="22" rx="10" fill="#4682D4"/>
+  <circle cx="256" cy="342" r="10" fill="#C95B63"/>
 </svg>

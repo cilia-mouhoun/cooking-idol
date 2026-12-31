@@ -24,7 +24,7 @@ export function StepText({
     <p
       className={
         isCook
-          ? 'cook-instruction font-normal'
+          ? 'cook-instruction font-medium'
           : 'text-[14.5px] leading-relaxed text-[var(--text-secondary)]'
       }
     >
@@ -38,12 +38,12 @@ export function StepText({
                 e.stopPropagation();
                 onStartTimer?.(token.label, token.durationSeconds);
               }}
-              className={`mx-1 inline-flex items-center gap-1 rounded-full border border-[var(--honey)]/35 bg-[var(--honey-soft)] font-medium text-[var(--honey)] transition hover:bg-[var(--honey)] hover:text-[#FFFDFB] active:scale-95 ${
-                isCook ? 'h-8 px-3 text-[13px]' : 'h-6 px-2 text-[11.5px]'
+              className={`mx-1 inline-flex items-center gap-1 rounded-full border border-[var(--butter-honey)]/55 bg-[var(--butter-soft)] font-bold text-[#7A5610] transition hover:border-[var(--misanga-blue)] hover:bg-[var(--misanga-blue)] hover:text-[#FFFDFB] active:scale-95 dark:text-[var(--butter-honey)] ${
+                isCook ? 'h-8 px-3 text-[13px]' : 'h-6 px-2.5 text-[11.5px]'
               }`}
               title={`Start timer: ${token.label}`}
             >
-              <Timer className="h-3 w-3 shrink-0" strokeWidth={1.6} />
+              <Timer className="h-3 w-3 shrink-0" strokeWidth={1.8} />
               <span>{token.value}</span>
             </button>
           );
@@ -53,7 +53,7 @@ export function StepText({
           return (
             <strong
               key={idx}
-              className="rounded-md bg-[var(--bg-blush)] px-1.5 py-0.5 font-medium text-[var(--accent-primary)]"
+              className="rounded-md bg-[var(--misanga-sky)] px-1.5 py-0.5 font-bold text-[var(--misanga-blue)]"
             >
               {token.value}
             </strong>
@@ -62,7 +62,7 @@ export function StepText({
 
         if (token.type === 'quantity') {
           return (
-            <strong key={idx} className="font-semibold text-[var(--text-primary)]">
+            <strong key={idx} className="font-bold text-[var(--text-primary)]">
               {token.value}
             </strong>
           );

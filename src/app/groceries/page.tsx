@@ -7,7 +7,7 @@ import { useApp } from '@/store/AppContext';
 import { AISLE_ORDER, AisleCategory, GroceryItem } from '@/types/recipe';
 import { formatQuantity } from '@/lib/fractions';
 import { pluralizeUnit } from '@/lib/units';
-import { MisangaAvatar } from '@/components/MisangaAvatar';
+import { EmptyGroceryBasket } from '@/components/illustrations/EmptyStateIllustrations';
 
 export default function GroceriesPage() {
   const {
@@ -48,12 +48,12 @@ export default function GroceriesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-10">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-soft)] pb-5">
+    <div className="mx-auto max-w-3xl px-4 py-5 sm:px-7 sm:py-8">
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-soft)] pb-4">
         <div>
-          <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--misanga-blue)]">
             Market List
-          </p>
+          </span>
           <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--text-primary)]">
             Groceries
           </h1>
@@ -61,14 +61,14 @@ export default function GroceriesPage() {
 
         {groceryList.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="mr-1 text-xs text-[var(--text-muted)]">
+            <span className="text-xs font-semibold text-[var(--text-muted)]">
               {remainingCount} left
             </span>
             {checkedCount > 0 && (
               <button
                 type="button"
                 onClick={clearCheckedGroceries}
-                className="h-8 rounded-full border border-[var(--sage)]/35 bg-[var(--sage-soft)] px-3 text-xs font-medium text-[var(--sage)]"
+                className="h-8 rounded-full bg-[var(--herb-soft)] px-3 text-xs font-bold text-[var(--herb-green)]"
               >
                 Clear checked ({checkedCount})
               </button>
@@ -80,62 +80,61 @@ export default function GroceriesPage() {
                   clearAllGroceries();
                 }
               }}
-              className="flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--clay-alert)] hover:text-[var(--clay-alert)]"
+              className="flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--berry-alert)] hover:text-[var(--berry-alert)]"
             >
-              <Trash2 className="h-3 w-3" strokeWidth={1.5} />
+              <Trash2 className="h-3 w-3" strokeWidth={1.6} />
               Clear all
             </button>
           </div>
         )}
       </header>
 
-      {/* Clean Quick Add */}
       <form onSubmit={handleSubmit} className="mb-6 flex gap-2">
         <input
           type="text"
           value={quickInput}
           onChange={(e) => setQuickInput(e.target.value)}
           placeholder='Add an item (e.g. "2 yellow onions" or "1 cup cream")'
-          className="h-10 flex-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)]"
+          className="card-storybook h-10 flex-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--misanga-blue)]"
           aria-label="Add grocery item"
         />
         <button
           type="submit"
-          className="flex h-9 items-center justify-center gap-1 self-center rounded-full bg-[var(--accent-primary)] px-4 text-[13px] font-medium tracking-wide text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)]"
+          className="flex h-9 items-center justify-center gap-1 self-center rounded-full bg-[var(--misanga-blue)] px-4 text-[13px] font-bold text-[#FFFDFB] transition hover:opacity-92"
         >
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
+          <Plus className="h-3.5 w-3.5" strokeWidth={2} />
           Add
         </button>
       </form>
 
       {groceryList.length === 0 ? (
-        <div className="card-editorial flex flex-col items-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-14 text-center">
-          <MisangaAvatar state="empty" size="xl" className="mb-4" />
-          <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
-            Your basket is empty
+        <div className="card-storybook flex flex-col items-center rounded-3xl border border-dashed border-[var(--border-soft)] bg-[var(--bg-surface)] px-6 py-12 text-center">
+          <EmptyGroceryBasket />
+          <h2 className="font-serif mt-3 text-xl font-medium text-[var(--text-primary)]">
+            Your market basket is empty
           </h2>
           <p className="mt-1.5 max-w-sm text-sm text-[var(--text-secondary)]">
-            Send ingredients from any recipe and duplicates like onions and garlic merge automatically by aisle.
+            Send ingredients from any recipe and duplicates like onions and garlic merge automatically by aisle!
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex h-9 items-center rounded-full bg-[var(--accent-primary)] px-4 text-[13px] font-medium tracking-wide text-[var(--accent-ink)] hover:bg-[var(--accent-primary-hover)]"
+            className="mt-5 inline-flex h-9 items-center rounded-full bg-[var(--accent-rose)] px-5 text-[13px] font-bold text-[var(--accent-rose-ink)] hover:bg-[var(--accent-rose-hover)]"
           >
             Browse recipes
           </Link>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {groupedByAisle.map(({ aisle, items }) => (
             <section
               key={aisle}
-              className="card-editorial overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)]"
+              className="card-storybook overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)]"
             >
-              <div className="flex items-center justify-between border-b border-[var(--border-soft)] bg-[var(--bg-canvas)] px-4 py-2.5">
-                <h2 className="font-serif text-sm italic text-[var(--text-secondary)]">
+              <div className="flex items-center justify-between border-b border-[var(--border-soft)] bg-[var(--misanga-sky)]/60 px-4 py-2.5">
+                <h2 className="font-serif text-sm italic text-[var(--misanga-blue)]">
                   {aisle}
                 </h2>
-                <span className="text-[11px] text-[var(--text-muted)]">
+                <span className="text-xs font-bold text-[var(--text-muted)]">
                   {items.filter((i) => !i.checked).length}
                 </span>
               </div>
@@ -154,24 +153,24 @@ export default function GroceriesPage() {
                         className="flex min-h-[42px] flex-1 items-center gap-3 px-1.5 py-1.5 text-left"
                       >
                         <span
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition ${
+                          className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border-2 transition ${
                             item.checked
-                              ? 'border-[var(--sage)] bg-[var(--sage)] text-[#FFFDFB]'
-                              : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
+                              ? 'check-pop border-[var(--herb-green)] bg-[var(--herb-green)] text-[#FFFDFB]'
+                              : 'border-[var(--border-soft)] bg-[var(--bg-surface)]'
                           }`}
                         >
-                          {item.checked && <Check className="h-2.5 w-2.5" strokeWidth={2.2} />}
+                          {item.checked && <Check className="h-3 w-3" strokeWidth={2.5} />}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div
-                            className={`text-[13.5px] leading-snug ${
+                            className={`text-[13.5px] font-semibold leading-snug transition ${
                               item.checked
                                 ? 'text-[var(--text-muted)] line-through'
                                 : 'text-[var(--text-primary)]'
                             }`}
                           >
                             {amountLabel && (
-                              <strong className="mr-1.5 font-semibold text-[var(--accent-primary)]">
+                              <strong className="mr-1.5 font-extrabold text-[var(--misanga-blue)]">
                                 {amountLabel}
                               </strong>
                             )}
@@ -188,10 +187,10 @@ export default function GroceriesPage() {
                       <button
                         type="button"
                         onClick={() => removeGroceryItem(item.id)}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--clay-alert)]"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--berry-alert)]"
                         aria-label={`Remove ${item.name}`}
                       >
-                        <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <X className="h-3.5 w-3.5" strokeWidth={1.6} />
                       </button>
                     </li>
                   );

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, DM_Sans } from 'next/font/google';
+import { Fraunces, Nunito } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/store/AppContext';
 import { AppShell } from '@/components/AppShell';
@@ -12,17 +12,17 @@ const fraunces = Fraunces({
   display: 'swap',
 });
 
-const dmSans = DM_Sans({
+const nunito = Nunito({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-dm-sans',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-nunito',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Cooking Idol — Personal Cookbook',
+  title: 'Cooking Idol — Cozy Storybook Cookbook with Misanga',
   description:
-    'A serene, personal cookbook with interactive companion Misanga, focus Cook Mode, contextual multi-timers, fraction scaling, and aisle-grouped groceries.',
+    'A warm, playful personal cookbook featuring Chef Misanga, hand-drawn storybook illustrations, focus Cook Mode, contextual multi-timers, fraction scaling, and aisle-grouped groceries.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -37,8 +37,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF6F2' },
-    { media: '(prefers-color-scheme: dark)', color: '#1B1615' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF5F0' },
+    { media: '(prefers-color-scheme: dark)', color: '#1C1615' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -53,10 +53,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable}`}
+      className={`${fraunces.variable} ${nunito.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)]">
+      <body className="antialiased selection:bg-[var(--misanga-sky)] selection:text-[var(--misanga-blue)]">
         <AppProvider>
           <ServiceWorkerRegistrar />
           <AppShell>{children}</AppShell>

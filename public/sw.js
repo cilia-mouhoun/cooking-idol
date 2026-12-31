@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cooking-idol-v3';
+const CACHE_NAME = 'cooking-idol-v4';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -12,9 +12,7 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS).catch(() => {
-        // Ignore individual precache failures during initial install
-      });
+      return cache.addAll(PRECACHE_ASSETS).catch(() => {});
     })
   );
   self.skipWaiting();

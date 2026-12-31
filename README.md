@@ -1,22 +1,12 @@
 # Cooking Idol
 
-A serene, feminine, luxury-minimalist personal cookbook PWA featuring a bespoke storybook SVG companion **Misanga**, editorial typography (`Fraunces` + `DM Sans`), soft nude & velvet-espresso palettes, focus Cook Mode, contextual multi-timers, device photo uploads, favorites, and offline-first JSON backups.
+A cozy, joyful storybook personal cookbook PWA combining soft nude & blush surfaces with **Misanga's signature blue**, custom hand-drawn inline SVG illustrations, warm editorial typography (`Fraunces` + `Nunito`), focus Cook Mode, contextual multi-timers, device photo uploads, favorites, and offline-first JSON backups.
 
 ## Features
 
-- **Nude & Linen Editorial Palette:** Warm oat-milk canvas (`#FAF6F2`), alabaster ivory cards (`#FFFDFB`), dusty-rose accents (`#B87878`), muted eucalyptus sage (`#6C8B74`), and velvet espresso Dark Mode (`#1B1615`). Zero loud gradients, zero emojis, hairline `1px` borders, and photography-first recipe cards.
-- **Editorial Typography:** Soft romantic serif `Fraunces` for wordmark, headings, recipe titles, and culinary notes, paired with airy humanist `DM Sans` for body text, ingredients, controls, and Cook Mode steps.
-- **Bespoke Storybook Misanga Companion:** Custom SVG mini-chef with pleated ivory chef toque, soft cream-blush shading, dusty-rose silk bow, miniature wooden wire whisk, glossy blinking eyes, gentle breathing float, and happy crescent-eye micro-hop on every click. Clicking Misanga opens a note card and **every subsequent click cycles immediately to a new non-repeating tip** drawn from a Fisher-Yates shuffled deck of 36 curated culinary tips (prioritized for your active recipe).
-- **Focus Cook Mode & Multi-Timers:** Web Screen Wake Lock API, swipeable Focus & Overview toggle, inline step ingredients + slide-up Mise en Place drawer, multi-recipe tabs, auto-detected clickable timer pills, floating timer dock with subtle caramel & clay-rose states, and a gentle completion chime.
-- **Device Photo Upload & Offline Storage:** Pick photos from your device or drag & drop — automatically resized and compressed via HTML5 `<canvas>` (max width 900px, WebP/JPEG ~0.78) and stored exclusively in IndexedDB.
-- **Favorites & Personal Backups:** Corner favorite heart on recipe cards and detail pages, `Favorites` filter tab, and a quiet Settings modal with theme/unit toggles plus **Export My Cookbook (JSON)** and **Import Backup**.
-- **Scaling, Smart Unit Conversion & Grocery Merging:** `½×` / `1×` / `2×` & custom serving stepper with Unicode fractions (`¼`, `⅓`, `½`, `⅔`, `¾`), density-aware Imperial ↔ Metric conversions + automatic oven temperature conversion (`°F` ↔ `°C`), and aisle-grouped duplicate merging.
-
-## Local Development
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
+- **Soft Nude + Misanga Blue Palette:** Warm oat-milk cream linen (`#FAF5F0`), soft ivory cards (`#FFFDFB`), dusty rose (`#C87D87`), restored classic Misanga blue (`#4682D4`), leaf green (`#5B8E68`), butter honey (`#E6B555`), and cozy evening cocoa Dark Mode (`#1C1615`).
+- **Warm Storybook Typography:** Whimsical soft serif `Fraunces` for titles, wordmark, and Misanga's speech bubbles, paired with warm, friendly rounded `Nunito` for body text, controls, and Cook Mode.
+- **Misanga's Kitchen Corner (Right on Home!):** Prominent interactive blue **Misanga** SVG mascot with scalloped patisserie border, steaming mug & croissant doodles, click-to-cycle non-repeating tips (36 curated chef tips in a Fisher-Yates shuffled queue), and a playful **Surprise Me** recipe picker.
+- **Custom Hand-Drawn Storybook Illustrations (`src/components/illustrations/`):** Custom mini illustrations inside every category filter pill, woven market basket with peeking Misanga for empty groceries, magnifying glass & whisk for empty searches, ribboned linen card for empty favorites, steaming dutch oven on Recipe Detail, and a joyful **Bon Appétit!** celebration modal in Cook Mode.
+- **Focus Cook Mode & Multi-Timers:** Web Screen Wake Lock API, swipeable Focus & Overview toggle, inline step ingredients + slide-up Mise en Place drawer, multi-recipe tabs, auto-detected clickable timer pills, floating timer dock, and a gentle synthesized chime.
+- **Device Photo Upload & Backups:** Click or drag & drop photos from your device (auto-compressed via `<canvas>` to WebP/JPEG `<= 900px` and saved in IndexedDB), corner favorite hearts, and a Settings modal for theme, units, **Export My Cookbook (JSON)**, and **Import Backup**.

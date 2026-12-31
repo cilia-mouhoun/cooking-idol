@@ -13,20 +13,22 @@ interface MisangaMascotProps {
 }
 
 /**
- * Bespoke hand-illustrated Japanese/French stationery-style SVG mascot for Cooking Idol.
- * Styled in soft ivory cream, powdery dusty blush, dusty-rose silk bow, and warm espresso ink.
+ * Classic cheerful Misanga Blue storybook SVG mascot (viewBox="0 0 140 140").
+ * Hand-drawn warm espresso ink outlines (#332521), classic Misanga Blue (#4682D4) with sky highlight,
+ * puffy pleated ivory chef hat, berry-red neckerchief (#C95B63), leaf-green boots (#5B8E68),
+ * wooden wire whisk, glossy blinking eyes, and airbrushed rosy cheeks.
  */
 export function MisangaMascot({
   mood = 'idle',
-  size = 44,
+  size = 64,
   hopping = false,
   happyEyes = false,
   className = '',
 }: MisangaMascotProps) {
   const uid = useId().replace(/:/g, '');
-  const hatGradId = `hat-grad-${uid}`;
-  const bodyGradId = `body-grad-${uid}`;
-  const cheekGradId = `cheek-grad-${uid}`;
+  const blueGradId = `ms-blue-${uid}`;
+  const hatGradId = `ms-hat-${uid}`;
+  const cheekGradId = `ms-cheek-${uid}`;
 
   const isAlert = mood === 'timer-alert';
   const showCrescentEyes = happyEyes || mood === 'cheering' || mood === 'happy';
@@ -40,7 +42,7 @@ export function MisangaMascot({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 120 120"
+      viewBox="0 0 140 140"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`select-none overflow-visible ${motionClass} ${className}`}
@@ -48,284 +50,275 @@ export function MisangaMascot({
       aria-label="Chef Misanga mascot"
     >
       <defs>
-        {/* Puffy ivory chef hat shading */}
-        <linearGradient id={hatGradId} x1="30" y1="10" x2="92" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFDFB" />
-          <stop offset="72%" stopColor="#FAF4EE" />
-          <stop offset="100%" stopColor="#EDE2D9" />
+        <linearGradient id={blueGradId} x1="42" y1="42" x2="98" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#7DB0F2" />
+          <stop offset="48%" stopColor="#4682D4" />
+          <stop offset="100%" stopColor="#3568B3" />
         </linearGradient>
 
-        {/* Soft cream-to-blush rounded mascot body */}
-        <linearGradient id={bodyGradId} x1="60" y1="40" x2="60" y2="104" gradientUnits="userSpaceOnUse">
+        <linearGradient id={hatGradId} x1="36" y1="12" x2="104" y2="54" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFDFB" />
-          <stop offset="68%" stopColor="#F8EEEA" />
-          <stop offset="100%" stopColor="#EFE0DA" />
+          <stop offset="72%" stopColor="#FAF3EC" />
+          <stop offset="100%" stopColor="#EDE1D7" />
         </linearGradient>
 
-        {/* Delicate airbrushed rosy cheeks */}
         <radialGradient id={cheekGradId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#D69595" stopOpacity="0.65" />
-          <stop offset="70%" stopColor="#E6B8B8" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#F6EAE8" stopOpacity="0" />
+          <stop offset="0%" stopColor="#E094A0" stopOpacity="0.72" />
+          <stop offset="72%" stopColor="#ECC0C6" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#F8EAEB" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Delicate grounded contact shadow */}
-      <ellipse cx="60" cy="108" rx="22" ry="4" fill="#6F5E58" opacity="0.14" />
-
-      {/* Tiny wooden wire whisk tucked gently beside shoulder */}
-      <g transform={showCrescentEyes ? 'rotate(-16 27 72)' : 'rotate(-26 27 72)'}>
-        {/* Slender wooden handle */}
-        <rect
-          x="22"
-          y="64"
-          width="5.2"
-          height="22"
-          rx="2.6"
-          fill="#BD895A"
-          stroke="#3A2D29"
-          strokeWidth="1.5"
-        />
-        {/* Delicate wire whisk loops */}
+      {/* Tiny butter-honey twinkling sparkles */}
+      <g className="sparkle-burst">
         <path
-          d="M24.6 64C19.5 60 17.5 52.5 21 47C23.2 43.5 26 43.5 28.2 47C31.7 52.5 29.7 60 24.6 64Z"
-          fill="none"
-          stroke="#3A2D29"
-          strokeWidth="1.4"
+          d="M19 36L20.8 31L22.6 36L27.5 37.8L22.6 39.6L20.8 44.5L19 39.6L14 37.8L19 36Z"
+          fill={isAlert ? '#C95B63' : '#E6B555'}
+        />
+      </g>
+      <g className="sparkle-burst-delayed">
+        <path
+          d="M119 28L120.5 24L122 28L126 29.5L122 31L120.5 35L119 31L115 29.5L119 28Z"
+          fill={isAlert ? '#C87D87' : '#7DB0F2'}
+        />
+      </g>
+
+      {/* Soft grounded shadow */}
+      <ellipse cx="70" cy="126" rx="28" ry="5.5" fill="#4682D4" opacity="0.16" />
+
+      {/* Cheerful star-tipped blue antennae */}
+      <path
+        d="M42 56L24 44"
+        stroke="#4682D4"
+        strokeWidth="4.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M42 56L24 44"
+        stroke="#332521"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.35"
+      />
+      <circle cx="22.5" cy="43" r="5" fill="#E6B555" stroke="#332521" strokeWidth="2" />
+
+      <path
+        d="M98 56L116 44"
+        stroke="#4682D4"
+        strokeWidth="4.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M98 56L116 44"
+        stroke="#332521"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.35"
+      />
+      <circle cx="117.5" cy="43" r="5" fill="#E6B555" stroke="#332521" strokeWidth="2" />
+
+      {/* Wooden wire whisk in hand */}
+      <g transform={showCrescentEyes ? 'rotate(-16 32 82)' : 'rotate(-28 32 82)'}>
+        <rect
+          x="25"
+          y="76"
+          width="6"
+          height="26"
+          rx="3"
+          fill="#C9925F"
+          stroke="#332521"
+          strokeWidth="1.9"
+        />
+        <path
+          d="M28 76C21.5 71 19 61.5 23.5 55C26 51 30 51 32.5 55C37 61.5 34.5 71 28 76Z"
+          fill="#FAF5F0"
+          fillOpacity="0.6"
+          stroke="#332521"
+          strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
-          d="M24.6 64C22.2 58 22.2 50 24.6 45C27 50 27 58 24.6 64Z"
+          d="M28 76C25.2 68.5 25.2 58.5 28 52.5C30.8 58.5 30.8 68.5 28 76Z"
           fill="none"
-          stroke="#3A2D29"
-          strokeWidth="1.1"
+          stroke="#332521"
+          strokeWidth="1.4"
           strokeLinecap="round"
           opacity="0.72"
         />
       </g>
 
-      {/* Soft rounded feet */}
+      {/* Tiny Leaf-Green Boots */}
       <ellipse
-        cx="48"
-        cy="101.5"
-        rx="8.5"
-        ry="5.2"
-        fill="#D9BEB6"
-        stroke="#3A2D29"
-        strokeWidth="1.8"
+        cx="54"
+        cy="117.5"
+        rx="12.5"
+        ry="7.5"
+        fill="#5B8E68"
+        stroke="#332521"
+        strokeWidth="2"
       />
+      <ellipse cx="50.5" cy="115" rx="4" ry="2" fill="#FFFDFB" opacity="0.35" />
       <ellipse
-        cx="72"
-        cy="101.5"
-        rx="8.5"
-        ry="5.2"
-        fill="#D9BEB6"
-        stroke="#3A2D29"
-        strokeWidth="1.8"
+        cx="86"
+        cy="117.5"
+        rx="12.5"
+        ry="7.5"
+        fill="#5B8E68"
+        stroke="#332521"
+        strokeWidth="2"
       />
+      <ellipse cx="82.5" cy="115" rx="4" ry="2" fill="#FFFDFB" opacity="0.35" />
 
-      {/* Rounded cream-blush mascot body */}
-      <path
-        d="M32 70C32 50 43.5 41 60 41C76.5 41 88 50 88 70C88 89 79.5 100 60 100C40.5 100 32 89 32 70Z"
-        fill={`url(#${bodyGradId})`}
-        stroke="#3A2D29"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      {/* Classic Misanga Blue Rounded Body */}
+      <rect
+        x="35"
+        y="46"
+        width="70"
+        height="69"
+        rx="30"
+        fill={`url(#${blueGradId})`}
+        stroke="#332521"
+        strokeWidth="2.1"
       />
-
-      {/* Petite rounded paws */}
+      {/* Sky highlight */}
       <ellipse
-        cx={showCrescentEyes ? 28.5 : 30}
-        cy={showCrescentEyes ? 69 : 75}
-        rx="7"
-        ry="5.2"
+        cx="54"
+        cy="56"
+        rx="11"
+        ry="4.5"
         fill="#FFFDFB"
-        stroke="#3A2D29"
-        strokeWidth="1.8"
-        transform={showCrescentEyes ? 'rotate(-30 28.5 69)' : 'rotate(-16 30 75)'}
+        opacity="0.32"
+        transform="rotate(-14 54 56)"
+      />
+
+      {/* Warm cream face oval */}
+      <path
+        d="M42.5 68C42.5 57.5 54 52 70 52C86 52 97.5 57.5 97.5 68C97.5 79.5 86 86 70 86C54 86 42.5 79.5 42.5 68Z"
+        fill="#FFFDFB"
+      />
+
+      {/* Double-breasted White Chef Coat */}
+      <path
+        d="M39.5 85C39.5 82.8 49 81.5 70 81.5C91 81.5 100.5 82.8 100.5 85L103 107.5C103 112 88.5 115 70 115C51.5 115 37 112 37 107.5L39.5 85Z"
+        fill="#FFFDFB"
+        stroke="#332521"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="56" cy="96" r="2.4" fill="#EAF2FC" stroke="#705D56" strokeWidth="1.2" />
+      <circle cx="56" cy="105" r="2.4" fill="#EAF2FC" stroke="#705D56" strokeWidth="1.2" />
+      <circle cx="84" cy="96" r="2.4" fill="#EAF2FC" stroke="#705D56" strokeWidth="1.2" />
+      <circle cx="84" cy="105" r="2.4" fill="#EAF2FC" stroke="#705D56" strokeWidth="1.2" />
+
+      {/* Cute Paws */}
+      <ellipse
+        cx={showCrescentEyes ? 28 : 30.5}
+        cy={showCrescentEyes ? 76 : 87}
+        rx="9.5"
+        ry="7"
+        fill="#FFFDFB"
+        stroke="#332521"
+        strokeWidth="2"
+        transform={showCrescentEyes ? 'rotate(-34 28 76)' : 'rotate(-16 30.5 87)'}
       />
       <ellipse
-        cx={showCrescentEyes ? 91.5 : 90}
-        cy={showCrescentEyes ? 69 : 75}
-        rx="7"
-        ry="5.2"
+        cx={showCrescentEyes ? 112 : 109.5}
+        cy={showCrescentEyes ? 76 : 87}
+        rx="9.5"
+        ry="7"
         fill="#FFFDFB"
-        stroke="#3A2D29"
+        stroke="#332521"
+        strokeWidth="2"
+        transform={showCrescentEyes ? 'rotate(34 112 76)' : 'rotate(16 109.5 87)'}
+      />
+
+      {/* Classic Berry-Red Neckerchief & Bow */}
+      <path
+        d="M50 84C56 88 84 88 90 84"
+        stroke="#C95B63"
+        strokeWidth="4.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M70 87.5L59 98.5C57.5 100 60 102.2 62.2 100.8L70 95.5L77.8 100.8C80 102.2 82.5 100 81 98.5L70 87.5Z"
+        fill="#C95B63"
+        stroke="#332521"
         strokeWidth="1.8"
-        transform={showCrescentEyes ? 'rotate(30 91.5 69)' : 'rotate(16 90 75)'}
-      />
-
-      {/* Minimal linen apron hint */}
-      <path
-        d="M42 79C48 81.5 72 81.5 78 79L80 96.5C74 99 46 99 40 96.5L42 79Z"
-        fill="#FFFDFB"
-        stroke="#D9C9BE"
-        strokeWidth="1.2"
         strokeLinejoin="round"
       />
+      <circle cx="70" cy="88.5" r="4.8" fill="#DC757D" stroke="#332521" strokeWidth="1.8" />
 
-      {/* Petite dusty-rose silk neckerchief & tiny knotted bow */}
-      <path
-        d="M39 74C45 77.8 75 77.8 81 74"
-        stroke={isAlert ? '#B85B5B' : '#B87878'}
-        strokeWidth="3.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M39 74C45 77.8 75 77.8 81 74"
-        stroke="#3A2D29"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        opacity="0.28"
-      />
-      {/* Left bow loop */}
-      <path
-        d="M59.5 76.5C54 73.2 49.5 75.5 50.2 79.4C50.9 82.6 55.6 81.8 59.5 78.2Z"
-        fill={isAlert ? '#B85B5B' : '#B87878'}
-        stroke="#3A2D29"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      {/* Right bow loop */}
-      <path
-        d="M60.5 76.5C66 73.2 70.5 75.5 69.8 79.4C69.1 82.6 64.4 81.8 60.5 78.2Z"
-        fill={isAlert ? '#B85B5B' : '#B87878'}
-        stroke="#3A2D29"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      {/* Silk tails */}
-      <path
-        d="M58.5 79.5L54.5 87.5"
-        stroke={isAlert ? '#B85B5B' : '#B87878'}
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M61.5 79.5L65.5 87.5"
-        stroke={isAlert ? '#B85B5B' : '#B87878'}
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-      {/* Center silk knot */}
-      <circle
-        cx="60"
-        cy="77.2"
-        r="2.9"
-        fill={isAlert ? '#C96D6D' : '#CC9292'}
-        stroke="#3A2D29"
-        strokeWidth="1.5"
-      />
+      {/* Airbrushed Rosy Blush Cheeks */}
+      <ellipse cx="49" cy="74.5" rx="7.5" ry="4.5" fill={`url(#${cheekGradId})`} />
+      <ellipse cx="91" cy="74.5" rx="7.5" ry="4.5" fill={`url(#${cheekGradId})`} />
 
-      {/* Soft airbrushed rosy cheeks */}
-      <ellipse cx="42.5" cy="64.5" rx="7.2" ry="4.5" fill={`url(#${cheekGradId})`} />
-      <ellipse cx="77.5" cy="64.5" rx="7.2" ry="4.5" fill={`url(#${cheekGradId})`} />
-
-      {/* Expressive eyes (crescent ^ ^ on click/happy, glossy blink otherwise) */}
+      {/* Expressive Glossy Dark Eyes (crescent ^ ^ on click/happy, natural blink otherwise) */}
       {showCrescentEyes ? (
-        <g stroke="#3A2D29" strokeWidth="2.1" strokeLinecap="round" fill="none">
-          <path d="M44.5 60C46.5 55.8 51.5 55.8 53.5 60" />
-          <path d="M66.5 60C68.5 55.8 73.5 55.8 75.5 60" />
+        <g stroke="#332521" strokeWidth="2.8" strokeLinecap="round" fill="none">
+          <path d="M51 67.5C53.5 62 60.5 62 63 67.5" />
+          <path d="M77 67.5C79.5 62 86.5 62 89 67.5" />
         </g>
       ) : (
         <g className={isAlert ? '' : 'misanga-eye-blink'}>
-          {/* Left glossy espresso eye */}
-          <ellipse cx="49" cy="59" rx={isAlert ? 4.3 : 3.9} ry={isAlert ? 5.1 : 4.7} fill="#2D2320" />
-          <circle cx="47.8" cy="57.2" r="1.5" fill="#FFFFFF" />
-          <circle cx="50.3" cy="60.6" r="0.7" fill="#FFFFFF" />
-          {/* Right glossy espresso eye */}
-          <ellipse cx="71" cy="59" rx={isAlert ? 4.3 : 3.9} ry={isAlert ? 5.1 : 4.7} fill="#2D2320" />
-          <circle cx="69.8" cy="57.2" r="1.5" fill="#FFFFFF" />
-          <circle cx="72.3" cy="60.6" r="0.7" fill="#FFFFFF" />
+          <ellipse cx="57" cy="66.5" rx={isAlert ? 5.8 : 5.2} ry={isAlert ? 6.8 : 6.2} fill="#332521" />
+          <circle cx="55.2" cy="64" r="2.1" fill="#FFFDFB" />
+          <circle cx="59.2" cy="68.8" r="1" fill="#FFFDFB" />
+          <ellipse cx="83" cy="66.5" rx={isAlert ? 5.8 : 5.2} ry={isAlert ? 6.8 : 6.2} fill="#332521" />
+          <circle cx="81.2" cy="64" r="2.1" fill="#FFFDFB" />
+          <circle cx="85.2" cy="68.8" r="1" fill="#FFFDFB" />
         </g>
       )}
 
-      {/* Subtle delicate brows on alert/tip */}
       {isAlert && (
-        <g stroke="#3A2D29" strokeWidth="1.5" strokeLinecap="round">
-          <path d="M44.5 51.5L52 53" />
-          <path d="M75.5 51.5L68 53" />
+        <g stroke="#332521" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M50.5 57L59.5 59.5" />
+          <path d="M89.5 57L80.5 59.5" />
         </g>
       )}
 
-      {/* Sweet tiny storybook mouth */}
+      {/* Mouth */}
       {isAlert ? (
-        <ellipse
-          cx="60"
-          cy="66.2"
-          rx="2.8"
-          ry="3.2"
-          fill="#B85B5B"
-          stroke="#3A2D29"
-          strokeWidth="1.4"
-        />
+        <ellipse cx="70" cy="76.5" rx="4.2" ry="4.8" fill="#C95B63" stroke="#332521" strokeWidth="1.8" />
       ) : mood === 'empty' ? (
-        <path
-          d="M57 66.5Q60 65.2 63 66.5"
-          stroke="#3A2D29"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          fill="none"
-        />
+        <path d="M65.5 76.5Q70 74.5 74.5 76.5" stroke="#332521" strokeWidth="2.2" strokeLinecap="round" fill="none" />
       ) : showCrescentEyes ? (
         <path
-          d="M55.8 64.8C56.8 68.5 63.2 68.5 64.2 64.8"
-          stroke="#3A2D29"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          fill="#E5B0B0"
+          d="M62.5 74.2C63.8 79.8 76.2 79.8 77.5 74.2C73.8 76 66.2 76 62.5 74.2Z"
+          fill="#E59AA2"
+          stroke="#332521"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
         />
       ) : (
-        <path
-          d="M56.2 65.2Q60 68.2 63.8 65.2"
-          stroke="#3A2D29"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          fill="none"
-        />
+        <path d="M64.5 75.5Q70 80 75.5 75.5" stroke="#332521" strokeWidth="2.2" strokeLinecap="round" fill="none" />
       )}
 
-      {/* Puffy pleated ivory chef hat (toque) */}
+      {/* Puffy Pleated Ivory Chef Hat (Toque) */}
       <g>
         <path
-          d="M34 39C26.5 36.2 24.5 26 31.5 20.2C36 16.4 42.5 16.8 46.5 19.6C49.5 12.2 58 9.6 64.8 12.2C70 14.2 72.5 17.5 73.8 19.8C79.5 16.2 88.2 18.2 90.8 25.5C92.8 31.2 90 36.8 85 39.2V45.5H35V39H34Z"
+          d="M38 44C29.5 40.5 27.5 28.5 35.5 21.8C41 17 49 17.5 54 20.8C57.5 12 67.5 9.2 75.5 12.2C81.5 14.5 84.5 18.5 86 21C93 16.8 103 19.2 106 27.8C108.5 34.8 105 41.5 99 44.2V51.5H41V44H38Z"
           fill={`url(#${hatGradId})`}
-          stroke="#3A2D29"
-          strokeWidth="1.8"
+          stroke="#332521"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Delicate pleated fold lines */}
-        <path d="M46.5 22.5C47.5 27 47.4 31.5 46.5 35.8" stroke="#D9C9BE" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M60 17.5C60 23.2 60 29.4 60 35.5" stroke="#D9C9BE" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M73.2 22.8C72.4 27.2 72.4 31.5 73.2 35.8" stroke="#D9C9BE" strokeWidth="1.5" strokeLinecap="round" />
-        {/* Clean hat band with subtle blush stitch */}
-        <rect
-          x="35"
-          y="36.8"
-          width="50"
-          height="9.4"
-          rx="4"
-          fill="#FFFDFB"
-          stroke="#3A2D29"
-          strokeWidth="1.8"
-        />
-        <line
-          x1="39.5"
-          y1="42.2"
-          x2="80.5"
-          y2="42.2"
-          stroke="#D9BEB6"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
+        <path d="M54 24.5C55.2 30 55 35.5 54 40.5" stroke="#E0D2C8" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M70 18.5C70 25.5 70 33 70 40.2" stroke="#E0D2C8" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M85.5 24.8C84.5 30.2 84.5 35.5 85.5 40.5" stroke="#E0D2C8" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Hat Band with Misanga Blue accent ribbon */}
+        <rect x="40" y="42" width="60" height="11" rx="4.5" fill="#FFFDFB" stroke="#332521" strokeWidth="2.1" />
+        <rect x="42.5" y="46.2" width="55" height="4.2" rx="2" fill="#4682D4" opacity="0.28" />
       </g>
 
-      {/* Subtle delicate timer dot indicator */}
       {isAlert && (
-        <circle cx="90" cy="18" r="7" fill="#B85B5B" stroke="#FFFDFB" strokeWidth="1.8" />
+        <g transform="translate(104 8)">
+          <circle cx="11" cy="11" r="10.5" fill="#C95B63" stroke="#FFFDFB" strokeWidth="2" />
+          <text x="11" y="15.8" textAnchor="middle" fill="#FFFDFB" fontSize="13.5" fontWeight="800">
+            !
+          </text>
+        </g>
       )}
     </svg>
   );

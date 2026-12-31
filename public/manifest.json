@@ -1,13 +1,13 @@
 {
   "name": "Cooking Idol",
   "short_name": "Cooking Idol",
-  "description": "A serene personal cookbook featuring interactive companion Misanga, focus Cook Mode, contextual multi-timers, fraction scaling, and aisle-grouped groceries.",
+  "description": "A cozy storybook personal cookbook featuring Chef Misanga, hand-drawn illustrations, focus Cook Mode, contextual multi-timers, and aisle-grouped groceries.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FAF6F2",
-  "theme_color": "#B87878",
+  "background_color": "#FAF5F0",
+  "theme_color": "#4682D4",
   "categories": ["food", "lifestyle", "utilities"],
   "icons": [
     {

@@ -57,7 +57,7 @@ export function SettingsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D2320]/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#332521]/40 p-4 backdrop-blur-[2px]"
       onClick={() => {
         setFeedback(null);
         setSettingsOpen(false);
@@ -67,7 +67,7 @@ export function SettingsModal() {
         role="dialog"
         aria-modal="true"
         aria-label="Personal Settings and Backup"
-        className="card-editorial animate-slide-up w-full max-w-md rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-6"
+        className="card-storybook animate-slide-up w-full max-w-md rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-start justify-between gap-2">
@@ -88,57 +88,55 @@ export function SettingsModal() {
             aria-label="Close settings"
             className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] text-[var(--text-muted)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <X className="h-3.5 w-3.5" strokeWidth={1.6} />
           </button>
         </div>
 
         <div className="space-y-4">
-          {/* Theme Toggle */}
           <div className="border-b border-[var(--border-soft)] pb-4">
-            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               Appearance
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setTheme('light')}
-                className={`flex h-9 items-center justify-center gap-1.5 rounded-full border text-[13px] font-medium tracking-wide transition ${
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-full border text-[13px] font-semibold transition ${
                   theme === 'light'
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    ? 'border-[var(--misanga-blue)] bg-[var(--misanga-blue)] text-[#FFFDFB]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--misanga-blue-light)]'
                 }`}
               >
-                <Sun className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Sun className="h-3.5 w-3.5" strokeWidth={1.6} />
                 Light
               </button>
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
-                className={`flex h-9 items-center justify-center gap-1.5 rounded-full border text-[13px] font-medium tracking-wide transition ${
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-full border text-[13px] font-semibold transition ${
                   theme === 'dark'
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    ? 'border-[var(--misanga-blue)] bg-[var(--misanga-blue)] text-[#FFFDFB]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--misanga-blue-light)]'
                 }`}
               >
-                <Moon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Moon className="h-3.5 w-3.5" strokeWidth={1.6} />
                 Dark
               </button>
             </div>
           </div>
 
-          {/* Unit Preference */}
           <div className="border-b border-[var(--border-soft)] pb-4">
-            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               Default Units
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setUnitSystem('imperial')}
-                className={`flex h-9 items-center justify-center rounded-full border text-[13px] font-medium tracking-wide transition ${
+                className={`flex h-9 items-center justify-center rounded-full border text-[13px] font-semibold transition ${
                   unitSystem === 'imperial'
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    ? 'border-[var(--accent-rose)] bg-[var(--accent-rose)] text-[var(--accent-rose-ink)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-rose)]/50'
                 }`}
               >
                 Imperial (°F, cups)
@@ -146,10 +144,10 @@ export function SettingsModal() {
               <button
                 type="button"
                 onClick={() => setUnitSystem('metric')}
-                className={`flex h-9 items-center justify-center rounded-full border text-[13px] font-medium tracking-wide transition ${
+                className={`flex h-9 items-center justify-center rounded-full border text-[13px] font-semibold transition ${
                   unitSystem === 'metric'
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    ? 'border-[var(--accent-rose)] bg-[var(--accent-rose)] text-[var(--accent-rose-ink)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-rose)]/50'
                 }`}
               >
                 Metric (°C, g)
@@ -157,9 +155,8 @@ export function SettingsModal() {
             </div>
           </div>
 
-          {/* Cookbook Backup */}
           <div>
-            <div className="mb-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               Cookbook Backup
             </div>
             <p className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -169,17 +166,17 @@ export function SettingsModal() {
               <button
                 type="button"
                 onClick={handleExport}
-                className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--sage)] px-4 text-[13px] font-medium tracking-wide text-[#FFFDFB] transition hover:opacity-92"
+                className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--herb-green)] px-4 text-[13px] font-semibold text-[#FFFDFB] transition hover:opacity-92"
               >
-                <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
                 Export My Cookbook (JSON)
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-[13px] font-medium tracking-wide text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
+                className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--misanga-blue-light)]"
               >
-                <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <Upload className="h-3.5 w-3.5" strokeWidth={1.6} />
                 Import Backup
               </button>
               <input
@@ -194,14 +191,14 @@ export function SettingsModal() {
 
             {feedback && (
               <div
-                className={`mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium ${
+                className={`mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
                   feedback.type === 'ok'
-                    ? 'bg-[var(--sage-soft)] text-[var(--sage)]'
-                    : 'bg-[var(--accent-soft)] text-[var(--clay-alert)]'
+                    ? 'bg-[var(--herb-soft)] text-[var(--herb-green)]'
+                    : 'bg-[var(--accent-rose-soft)] text-[var(--berry-alert)]'
                 }`}
               >
                 {feedback.type === 'ok' ? (
-                  <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
+                  <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} />
                 ) : (
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
                 )}
