@@ -131,3 +131,44 @@ export function EmptyFavoritesCard() {
     </svg>
   );
 }
+
+/**
+ * Hand-drawn wooden pantry shelf with three pastel jars and cheerful Misanga peeking behind.
+ */
+export function EmptyPantryShelf() {
+  return (
+    <div className="relative mx-auto flex h-36 w-52 items-end justify-center select-none">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2">
+        <MisangaMascot mood="happy" size={84} />
+      </div>
+
+      <svg
+        width="196"
+        height="86"
+        viewBox="0 0 200 88"
+        fill="none"
+        className="relative z-10"
+        aria-hidden="true"
+      >
+        {/* Left honey-gold mason jar */}
+        <rect x="28" y="34" width="34" height="32" rx="7" fill="#FCF5E1" stroke="#332521" strokeWidth="2" />
+        <rect x="31" y="27" width="28" height="8" rx="3" fill="#EAF2FC" stroke="#332521" strokeWidth="1.9" />
+        <rect x="34" y="46" width="22" height="10" rx="2.5" fill="#E6B555" fillOpacity="0.65" stroke="#332521" strokeWidth="1.2" />
+
+        {/* Middle herb-green jar */}
+        <rect x="81" y="24" width="38" height="42" rx="8" fill="#ECF4EE" stroke="#332521" strokeWidth="2" />
+        <rect x="85" y="17" width="30" height="8" rx="3" fill="#4682D4" stroke="#332521" strokeWidth="1.9" />
+        <path d="M92 48C94 40 100 37 107 40C106 47 101 52 92 48Z" fill="#5B8E68" stroke="#332521" strokeWidth="1.3" />
+
+        {/* Right dusty-rose tin */}
+        <rect x="137" y="32" width="34" height="34" rx="6" fill="#F8EAEB" stroke="#332521" strokeWidth="2" />
+        <rect x="135" y="26" width="38" height="7" rx="3" fill="#DF9BA4" stroke="#332521" strokeWidth="1.9" />
+        <circle cx="154" cy="49" r="5" fill="#FFFDFB" stroke="#C87D87" strokeWidth="1.5" />
+
+        {/* Wooden shelf */}
+        <rect x="14" y="65" width="172" height="10" rx="5" fill="#E5C8A8" stroke="#332521" strokeWidth="2" />
+        <path d="M34 75V83M166 75V83" stroke="#C5A37E" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}

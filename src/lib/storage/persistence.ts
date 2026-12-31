@@ -2,6 +2,8 @@ import {
   ActiveCookSession,
   CookingTimer,
   GroceryItem,
+  PantryCategory,
+  PantryItem,
   Recipe,
   ThemeMode,
   UnitSystem,
@@ -15,6 +17,8 @@ const LOCAL_PREFIX = 'cooking-idol:';
 export interface PersistedState {
   recipes: Recipe[];
   groceryList: GroceryItem[];
+  pantryItems: PantryItem[];
+  pantryCategories: PantryCategory[];
   cookSessions: ActiveCookSession[];
   activeCookRecipeId: string | null;
   timers: CookingTimer[];

@@ -7,12 +7,21 @@ import {
   CookViewMode,
   GroceryItem,
   Ingredient,
+  PantryCategory,
+  PantryItem,
   Recipe,
   ThemeMode,
   ToastMessage,
   UnitSystem,
 } from '@/types/recipe';
 import { STARTER_RECIPES } from '@/data/starterRecipes';
+import {
+  DEFAULT_PANTRY_CATEGORIES,
+  DEFAULT_PANTRY_ITEMS,
+  detectPantryCategoryId,
+  formatPantryItemLabel,
+  normalizePantryKey,
+} from '@/lib/pantry';
 import { loadPersistedValue, savePersistedValue } from '@/lib/storage/persistence';
 import { mergeIngredientsIntoGroceryList } from '@/lib/grocery/merger';
 import { parseIngredientLine } from '@/lib/parser/ingredientParser';
@@ -30,12 +39,16 @@ interface CookbookBackupPayload {
   unitSystem: UnitSystem;
   recipes: Recipe[];
   groceryList: GroceryItem[];
+  pantryCategories?: PantryCategory[];
+  pantryItems?: PantryItem[];
 }
 
 interface AppContextValue {
   hydrated: boolean;
   recipes: Recipe[];
   groceryList: GroceryItem[];
+  pantryItems: PantryItem[];
+  pantryCategories: PantryCategory[];
   cookSessions: ActiveCookSession[];
   activeCookRecipeId: string | null;
   timers: CookingTimer[];
@@ -75,13 +88,30 @@ interface AppContextValue {
   // Groceries
   addIngredientsToGroceries: (
     entries: Array<{ ingredient: Ingredient; recipeTitle?: string }>,
-    options?: { scale?: number; unitSystem?: UnitSystem }
+    options?: { scale?: number; unitSystem?: UnitSystem; skippedPantryCount?: number }
   ) => void;
   addManualGroceryLine: (line: string) => void;
   toggleGroceryItem: (id: string) => void;
   removeGroceryItem: (id: string) => void;
   clearCheckedGroceries: () => void;
   clearAllGroceries: () => void;
+
+  // Customizable Pantry
+  addPantryItem: (
+    rawInput: string,
+    options?: { categoryId?: string; quantityNote?: string }
+  ) => void;
+  updatePantryItem: (
+    id: string,
+    patch: Partial<Pick<PantryItem, 'name' | 'categoryId' | 'quantityNote' | 'inStock'>>
+  ) => void;
+  togglePantryItemStock: (id: string) => void;
+  removePantryItem: (id: string) => void;
+  addPantryCategory: (name: string) => PantryCategory | null;
+  renamePantryCategory: (id: string, name: string) => void;
+  deletePantryCategory: (id: string) => void;
+  moveCheckedGroceriesToPantry: () => void;
+  resetDefaultPantry: () => void;
 
   // Cook Mode multi-recipe tabs
   openCookSession: (
@@ -117,6 +147,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [recipes, setRecipes] = useState<Recipe[]>(STARTER_RECIPES);
   const [groceryList, setGroceryList] = useState<GroceryItem[]>([]);
+  const [pantryCategories, setPantryCategories] =
+    useState<PantryCategory[]>(DEFAULT_PANTRY_CATEGORIES);
+  const [pantryItems, setPantryItems] = useState<PantryItem[]>(DEFAULT_PANTRY_ITEMS);
   const [cookSessions, setCookSessions] = useState<ActiveCookSession[]>([]);
   const [activeCookRecipeId, setActiveCookRecipeId] = useState<string | null>(null);
   const [timers, setTimers] = useState<CookingTimer[]>([]);
@@ -151,6 +184,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const [
         savedRecipes,
         savedGroceries,
+        savedPantryCategories,
+        savedPantryItems,
         savedSessions,
         savedActiveId,
         savedTimers,
@@ -159,6 +194,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ] = await Promise.all([
         loadPersistedValue<Recipe[]>('recipes'),
         loadPersistedValue<GroceryItem[]>('groceryList'),
+        loadPersistedValue<PantryCategory[]>('pantryCategories'),
+        loadPersistedValue<PantryItem[]>('pantryItems'),
         loadPersistedValue<ActiveCookSession[]>('cookSessions'),
         loadPersistedValue<string | null>('activeCookRecipeId'),
         loadPersistedValue<CookingTimer[]>('timers'),
@@ -170,6 +207,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       if (savedRecipes && savedRecipes.length > 0) setRecipes(savedRecipes);
       if (savedGroceries) setGroceryList(savedGroceries);
+      if (savedPantryCategories !== null && savedPantryCategories.length > 0) {
+        setPantryCategories(savedPantryCategories);
+      }
+      if (savedPantryItems !== null) {
+        setPantryItems(savedPantryItems);
+      }
       if (savedSessions) setCookSessions(savedSessions);
       if (savedActiveId !== undefined) setActiveCookRecipeId(savedActiveId);
       if (savedTimers) {
@@ -223,6 +266,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     savePersistedValue('groceryList', groceryList);
   }, [hydrated, groceryList]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    savePersistedValue('pantryCategories', pantryCategories);
+  }, [hydrated, pantryCategories]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    savePersistedValue('pantryItems', pantryItems);
+  }, [hydrated, pantryItems]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -376,15 +429,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const exportCookbookJson = useCallback(() => {
     const payload: CookbookBackupPayload = {
       app: 'cooking-idol',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       theme,
       unitSystem,
       recipes,
       groceryList,
+      pantryCategories,
+      pantryItems,
     };
     return JSON.stringify(payload, null, 2);
-  }, [theme, unitSystem, recipes, groceryList]);
+  }, [theme, unitSystem, recipes, groceryList, pantryCategories, pantryItems]);
 
   const importCookbookJson = useCallback(
     (rawJson: string): { ok: boolean; count?: number; error?: string } => {
@@ -405,10 +460,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           return { ok: false, error: 'No valid recipes were found in this backup file.' };
         }
 
-        // Replace recipes & restore optional preferences cleanly
+        // Replace recipes & restore optional preferences cleanly (backwards-compatible with v1 backups)
         setRecipes(validRecipes);
         if (Array.isArray(parsed.groceryList)) {
           setGroceryList(parsed.groceryList);
+        }
+        if (Array.isArray(parsed.pantryCategories) && parsed.pantryCategories.length > 0) {
+          const validCats = parsed.pantryCategories.filter(
+            (c): c is PantryCategory =>
+              Boolean(c) && typeof c.id === 'string' && typeof c.name === 'string'
+          );
+          if (validCats.length > 0) {
+            setPantryCategories(validCats);
+          }
+        }
+        if (Array.isArray(parsed.pantryItems)) {
+          const validItems = parsed.pantryItems.filter(
+            (i): i is PantryItem =>
+              Boolean(i) &&
+              typeof i.id === 'string' &&
+              typeof i.name === 'string' &&
+              typeof i.categoryId === 'string'
+          );
+          setPantryItems(validItems);
         }
         if (parsed.theme === 'light' || parsed.theme === 'dark') {
           setThemeState(parsed.theme);
@@ -434,7 +508,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const parts: string[] = [];
       if (result.addedCount > 0) parts.push(`${result.addedCount} added`);
       if (result.mergedCount > 0) parts.push(`${result.mergedCount} merged`);
-      showToast(`Groceries updated (${parts.join(', ')})`, 'success');
+      const skipCount = options?.skippedPantryCount ?? 0;
+      const summary = parts.length > 0 ? parts.join(', ') : '0 added';
+      const skipSuffix = skipCount > 0 ? ` · skipped ${skipCount} in pantry` : '';
+      showToast(`Groceries updated (${summary}${skipSuffix})`, 'success');
     },
     [groceryList, showToast]
   );
@@ -473,6 +550,225 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setGroceryList([]);
     showToast('Grocery list cleared.', 'info');
   }, [showToast]);
+
+  const addPantryItem = useCallback<AppContextValue['addPantryItem']>(
+    (rawInput, options) => {
+      const tokens = rawInput
+        .split(/[,;\n]+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+      if (tokens.length === 0) return;
+
+      const now = new Date().toISOString();
+      let addedCount = 0;
+      let restockedCount = 0;
+
+      setPantryItems((prev) => {
+        const next = prev.map((item) => ({ ...item }));
+        for (const token of tokens) {
+          const canonical = normalizePantryKey(token);
+          if (!canonical) continue;
+          const displayName = formatPantryItemLabel(token);
+          const categoryId =
+            options?.categoryId && pantryCategories.some((c) => c.id === options.categoryId)
+              ? options.categoryId
+              : detectPantryCategoryId(token, pantryCategories);
+          const trimmedNote = options?.quantityNote?.trim();
+
+          const existingIdx = next.findIndex(
+            (i) => normalizePantryKey(i.canonicalName || i.name) === canonical
+          );
+          if (existingIdx !== -1) {
+            next[existingIdx] = {
+              ...next[existingIdx],
+              inStock: true,
+              categoryId: options?.categoryId ? categoryId : next[existingIdx].categoryId,
+              quantityNote:
+                trimmedNote !== undefined && trimmedNote !== ''
+                  ? trimmedNote
+                  : next[existingIdx].quantityNote,
+              updatedAt: now,
+            };
+            restockedCount += 1;
+          } else {
+            next.unshift({
+              id: `pan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              name: displayName,
+              canonicalName: canonical,
+              categoryId,
+              quantityNote: trimmedNote || undefined,
+              inStock: true,
+              updatedAt: now,
+            });
+            addedCount += 1;
+          }
+        }
+        return next;
+      });
+
+      if (addedCount + restockedCount > 0) {
+        triggerMisangaHop();
+        if (tokens.length === 1) {
+          showToast(
+            addedCount > 0
+              ? `Added ${formatPantryItemLabel(tokens[0])} to pantry`
+              : `Marked ${formatPantryItemLabel(tokens[0])} back in stock`,
+            'success'
+          );
+        } else {
+          const parts: string[] = [];
+          if (addedCount > 0) parts.push(`${addedCount} added`);
+          if (restockedCount > 0) parts.push(`${restockedCount} restocked`);
+          showToast(`Pantry updated (${parts.join(', ')})`, 'success');
+        }
+      }
+    },
+    [pantryCategories, showToast, triggerMisangaHop]
+  );
+
+  const updatePantryItem = useCallback<AppContextValue['updatePantryItem']>((id, patch) => {
+    setPantryItems((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextName = patch.name !== undefined ? formatPantryItemLabel(patch.name) : item.name;
+        const safeName = nextName || item.name;
+        return {
+          ...item,
+          ...patch,
+          name: safeName,
+          canonicalName:
+            patch.name !== undefined ? normalizePantryKey(safeName) : item.canonicalName,
+          quantityNote:
+            patch.quantityNote !== undefined
+              ? patch.quantityNote.trim() || undefined
+              : item.quantityNote,
+          updatedAt: new Date().toISOString(),
+        };
+      })
+    );
+  }, []);
+
+  const togglePantryItemStock = useCallback((id: string) => {
+    setPantryItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, inStock: !item.inStock, updatedAt: new Date().toISOString() }
+          : item
+      )
+    );
+  }, []);
+
+  const removePantryItem = useCallback(
+    (id: string) => {
+      setPantryItems((prev) => prev.filter((item) => item.id !== id));
+      showToast('Removed from pantry.', 'info');
+    },
+    [showToast]
+  );
+
+  const addPantryCategory = useCallback<AppContextValue['addPantryCategory']>(
+    (name) => {
+      const trimmed = name.trim();
+      if (!trimmed) return null;
+      const existing = pantryCategories.find(
+        (c) => c.name.toLowerCase() === trimmed.toLowerCase()
+      );
+      if (existing) {
+        showToast(`Category "${existing.name}" already exists.`, 'info');
+        return existing;
+      }
+      const created: PantryCategory = {
+        id: `cat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: trimmed,
+        isCustom: true,
+      };
+      setPantryCategories((prev) => [...prev, created]);
+      showToast(`Added "${created.name}" category`, 'success');
+      return created;
+    },
+    [pantryCategories, showToast]
+  );
+
+  const renamePantryCategory = useCallback(
+    (id: string, name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      setPantryCategories((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, name: trimmed } : c))
+      );
+      showToast(`Renamed category to "${trimmed}"`, 'info');
+    },
+    [showToast]
+  );
+
+  const deletePantryCategory = useCallback(
+    (id: string) => {
+      if (pantryCategories.length <= 1) {
+        showToast('Keep at least one pantry category.', 'warning');
+        return;
+      }
+      const remaining = pantryCategories.filter((c) => c.id !== id);
+      const fallbackId = remaining[0].id;
+      setPantryCategories(remaining);
+      setPantryItems((prev) =>
+        prev.map((item) =>
+          item.categoryId === id
+            ? { ...item, categoryId: fallbackId, updatedAt: new Date().toISOString() }
+            : item
+        )
+      );
+      showToast('Category removed.', 'info');
+    },
+    [pantryCategories, showToast]
+  );
+
+  const moveCheckedGroceriesToPantry = useCallback(() => {
+    const checked = groceryList.filter((g) => g.checked);
+    if (checked.length === 0) return;
+
+    const now = new Date().toISOString();
+    setPantryItems((prev) => {
+      const next = prev.map((item) => ({ ...item }));
+      for (const g of checked) {
+        const canonical = normalizePantryKey(g.canonicalName || g.name);
+        if (!canonical) continue;
+        const existingIdx = next.findIndex(
+          (i) => normalizePantryKey(i.canonicalName || i.name) === canonical
+        );
+        if (existingIdx !== -1) {
+          next[existingIdx] = {
+            ...next[existingIdx],
+            inStock: true,
+            updatedAt: now,
+          };
+        } else {
+          next.unshift({
+            id: `pan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: formatPantryItemLabel(g.name),
+            canonicalName: canonical,
+            categoryId: detectPantryCategoryId(g.name, pantryCategories),
+            inStock: true,
+            updatedAt: now,
+          });
+        }
+      }
+      return next;
+    });
+
+    setGroceryList((prev) => prev.filter((g) => !g.checked));
+    triggerMisangaHop();
+    showToast(
+      `Saved ${checked.length} item${checked.length > 1 ? 's' : ''} to your pantry`,
+      'success'
+    );
+  }, [groceryList, pantryCategories, showToast, triggerMisangaHop]);
+
+  const resetDefaultPantry = useCallback(() => {
+    setPantryCategories(DEFAULT_PANTRY_CATEGORIES);
+    setPantryItems(DEFAULT_PANTRY_ITEMS);
+    triggerMisangaHop();
+    showToast('Loaded starter pantry staples!', 'success');
+  }, [showToast, triggerMisangaHop]);
 
   const openCookSession = useCallback<AppContextValue['openCookSession']>(
     (recipeId, options) => {
@@ -671,6 +967,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       hydrated,
       recipes,
       groceryList,
+      pantryItems,
+      pantryCategories,
       cookSessions,
       activeCookRecipeId,
       timers,
@@ -702,6 +1000,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       removeGroceryItem,
       clearCheckedGroceries,
       clearAllGroceries,
+      addPantryItem,
+      updatePantryItem,
+      togglePantryItemStock,
+      removePantryItem,
+      addPantryCategory,
+      renamePantryCategory,
+      deletePantryCategory,
+      moveCheckedGroceriesToPantry,
+      resetDefaultPantry,
       openCookSession,
       setActiveCookTab,
       closeCookSession,
@@ -720,6 +1027,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       hydrated,
       recipes,
       groceryList,
+      pantryItems,
+      pantryCategories,
       cookSessions,
       activeCookRecipeId,
       timers,
@@ -750,6 +1059,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       removeGroceryItem,
       clearCheckedGroceries,
       clearAllGroceries,
+      addPantryItem,
+      updatePantryItem,
+      togglePantryItemStock,
+      removePantryItem,
+      addPantryCategory,
+      renamePantryCategory,
+      deletePantryCategory,
+      moveCheckedGroceriesToPantry,
+      resetDefaultPantry,
       openCookSession,
       setActiveCookTab,
       closeCookSession,

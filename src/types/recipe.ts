@@ -117,6 +117,22 @@ export interface ToastMessage {
 
 export type ThemeMode = 'light' | 'dark';
 
+export interface PantryCategory {
+  id: string;
+  name: string;
+  isCustom?: boolean;
+}
+
+export interface PantryItem {
+  id: string;
+  name: string;
+  canonicalName: string;
+  categoryId: string;
+  quantityNote?: string;
+  inStock: boolean;
+  updatedAt: string;
+}
+
 export interface ImportedRecipeDraft {
   title: string;
   description: string;

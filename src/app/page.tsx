@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { searchAndRankRecipes } from '@/lib/search/fridgeSearch';
+import { PantryRecipeMatch, rankRecipesByPantry } from '@/lib/pantry';
 import { buildShuffledTipQueue, CookingTip } from '@/data/cookingTips';
 import { getTimeAwareGreeting } from '@/lib/misanga';
 import { MisangaMascot } from '@/components/MisangaMascot';
@@ -30,6 +31,7 @@ import {
   CookbookIcon,
   CupcakeIcon,
   EggTimerIcon,
+  PantryJarIcon,
   RibbonHeartIcon,
   SteamingPanIcon,
 } from '@/components/illustrations/CategoryIcons';
@@ -38,7 +40,7 @@ import {
   EmptySearchScene,
 } from '@/components/illustrations/EmptyStateIllustrations';
 
-const QUICK_FRIDGE_CHIPS = ['chicken', 'garlic', 'spinach', 'salmon', 'onion', 'butter', 'tomato'];
+const FALLBACK_PANTRY_CHIPS = ['chicken', 'garlic', 'spinach', 'salmon', 'onion', 'butter', 'tomato'];
 
 type FilterTab = 'All' | 'Favorites' | 'Quick' | 'Savory' | 'Sweet';
 
@@ -53,6 +55,7 @@ const FILTER_CONFIG: Array<{ id: FilterTab; label: string; icon: React.ReactNode
 export default function HomePage() {
   const {
     recipes,
+    pantryItems,
     theme,
     toggleTheme,
     unitSystem,
@@ -64,6 +67,7 @@ export default function HomePage() {
 
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All');
+  const [pantryMode, setPantryMode] = useState(false);
   const [greeting, setGreeting] = useState('Welcome to my kitchen corner!');
 
   // Interactive Misanga Kitchen Corner tip deck
@@ -132,6 +136,16 @@ export default function HomePage() {
     [recipes]
   );
 
+  const inStockPantry = useMemo(
+    () => pantryItems.filter((item) => item.inStock),
+    [pantryItems]
+  );
+
+  const pantryChips = useMemo(() => {
+    if (inStockPantry.length === 0) return FALLBACK_PANTRY_CHIPS;
+    return inStockPantry.slice(0, 10).map((item) => item.name);
+  }, [inStockPantry]);
+
   const filteredRecipes = useMemo(() => {
     const byTab = recipes.filter((r) => {
       if (activeFilter === 'Favorites') return Boolean(r.isFavorite);
@@ -144,8 +158,28 @@ export default function HomePage() {
       }
       return true;
     });
-    return searchAndRankRecipes(byTab, query);
-  }, [recipes, query, activeFilter]);
+    const searched = searchAndRankRecipes(byTab, query);
+    if (!pantryMode) {
+      return searched.map((entry) => ({
+        ...entry,
+        pantryMatch: null as PantryRecipeMatch | null,
+      }));
+    }
+
+    const rankedPantry = rankRecipesByPantry(
+      searched.map((s) => s.recipe),
+      inStockPantry
+    );
+    const searchMap = new Map(searched.map((s) => [s.recipe.id, s]));
+    return rankedPantry.map((pm) => ({
+      recipe: pm.recipe,
+      matchPercentage: searchMap.get(pm.recipe.id)?.matchPercentage ?? null,
+      matchedIngredients: searchMap.get(pm.recipe.id)?.matchedIngredients ?? [],
+      missingCount: searchMap.get(pm.recipe.id)?.missingCount ?? 0,
+      titleMatch: searchMap.get(pm.recipe.id)?.titleMatch ?? false,
+      pantryMatch: pm,
+    }));
+  }, [recipes, query, activeFilter, pantryMode, inStockPantry]);
 
   const handleToggleChip = (chip: string) => {
     const parts = query
@@ -279,6 +313,35 @@ export default function HomePage() {
                 Surprise Me
               </button>
 
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !pantryMode;
+                  setPantryMode(next);
+                  if (next) triggerJoyfulHop();
+                }}
+                aria-pressed={pantryMode}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold transition active:scale-95 ${
+                  pantryMode
+                    ? 'border-[var(--herb-green)] bg-[var(--herb-green)] text-[#FFFDFB] shadow-xs'
+                    : 'border-[var(--herb-green)]/45 bg-[var(--herb-soft)] text-[var(--herb-green)] hover:border-[var(--herb-green)]'
+                }`}
+              >
+                <PantryJarIcon size={16} />
+                <span>Cook with My Pantry</span>
+                {inStockPantry.length > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold ${
+                      pantryMode
+                        ? 'bg-[#FFFDFB]/20 text-[#FFFDFB]'
+                        : 'bg-[var(--bg-surface)] text-[var(--herb-green)]'
+                    }`}
+                  >
+                    {inStockPantry.length}
+                  </span>
+                )}
+              </button>
+
               {cookSessions.length > 0 && (
                 <Link
                   href="/cook"
@@ -361,17 +424,18 @@ export default function HomePage() {
           <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Pantry
           </span>
-          {QUICK_FRIDGE_CHIPS.map((chip) => {
+          {pantryChips.map((chip) => {
+            const chipLower = chip.toLowerCase();
             const selected = query
               .toLowerCase()
               .split(',')
               .map((s) => s.trim())
-              .includes(chip);
+              .includes(chipLower);
             return (
               <button
                 key={chip}
                 type="button"
-                onClick={() => handleToggleChip(chip)}
+                onClick={() => handleToggleChip(chipLower)}
                 className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold capitalize transition ${
                   selected
                     ? 'check-pop border-[var(--herb-green)] bg-[var(--herb-soft)] text-[var(--herb-green)]'
@@ -383,7 +447,38 @@ export default function HomePage() {
               </button>
             );
           })}
+          <Link
+            href="/pantry"
+            className="inline-flex h-7 items-center gap-1 rounded-full border border-dashed border-[var(--misanga-blue)]/50 bg-[var(--misanga-sky)]/70 px-2.5 text-xs font-bold text-[var(--misanga-blue)] transition hover:border-[var(--misanga-blue)]"
+          >
+            Manage Pantry
+          </Link>
         </div>
+
+        {pantryMode && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--herb-green)]/35 bg-[var(--herb-soft)]/70 px-4 py-2.5">
+            <p className="text-xs font-semibold text-[var(--herb-green)]">
+              {inStockPantry.length > 0
+                ? `Ranked by your ${inStockPantry.length} stocked pantry item${inStockPantry.length === 1 ? '' : 's'}`
+                : 'Your pantry is empty — add a few staples to rank recipes by what you have.'}
+            </p>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/pantry"
+                className="text-xs font-bold text-[var(--misanga-blue)] hover:underline"
+              >
+                Edit Pantry
+              </Link>
+              <button
+                type="button"
+                onClick={() => setPantryMode(false)}
+                className="inline-flex h-7 items-center rounded-full border border-[var(--herb-green)]/35 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Turn off
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Storybook Recipe Grid OR Illustrated Empty States */}
@@ -419,10 +514,18 @@ export default function HomePage() {
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredRecipes.map(({ recipe, matchPercentage }) => {
+          {filteredRecipes.map(({ recipe, matchPercentage, pantryMatch }) => {
             const totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
             const fav = Boolean(recipe.isFavorite);
             const isSurprised = surpriseId === recipe.id;
+
+            const pantryBadgeTone = pantryMatch
+              ? pantryMatch.matchPercentage >= 70
+                ? 'bg-[var(--herb-green)] text-[#FFFDFB]'
+                : pantryMatch.matchPercentage >= 40
+                  ? 'bg-[var(--misanga-blue)] text-[#FFFDFB]'
+                  : 'bg-[var(--bg-surface)]/95 text-[var(--text-secondary)]'
+              : '';
 
             return (
               <article
@@ -448,10 +551,16 @@ export default function HomePage() {
                         Misanga&apos;s Pick
                       </span>
                     )}
-                    {matchPercentage !== null && (
-                      <span className="rounded-full bg-[var(--herb-green)] px-2.5 py-0.5 text-[11px] font-bold text-[#FFFDFB] shadow-xs">
-                        {matchPercentage}% match
+                    {pantryMatch ? (
+                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-xs ${pantryBadgeTone}`}>
+                        {pantryMatch.matchPercentage}% in pantry
                       </span>
+                    ) : (
+                      matchPercentage !== null && (
+                        <span className="rounded-full bg-[var(--herb-green)] px-2.5 py-0.5 text-[11px] font-bold text-[#FFFDFB] shadow-xs">
+                          {matchPercentage}% match
+                        </span>
+                      )
                     )}
                   </div>
 
@@ -495,6 +604,19 @@ export default function HomePage() {
                   <p className="mt-1.5 text-xs font-semibold text-[var(--text-muted)]">
                     {totalMinutes} min · {recipe.servings} servings
                   </p>
+                  {pantryMatch && (
+                    <p
+                      className={`mt-1 text-xs font-semibold ${
+                        pantryMatch.missingCount === 0
+                          ? 'text-[var(--herb-green)]'
+                          : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {pantryMatch.missingCount === 0
+                        ? `Ready to cook · all ${pantryMatch.totalCount} in pantry`
+                        : `${pantryMatch.haveCount}/${pantryMatch.totalCount} in pantry · ${pantryMatch.missingCount} to buy`}
+                    </p>
+                  )}
                 </Link>
               </article>
             );

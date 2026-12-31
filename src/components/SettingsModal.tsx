@@ -160,7 +160,7 @@ export function SettingsModal() {
               Cookbook Backup
             </div>
             <p className="mb-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Export all {recipes.length} recipes, chef notes, favorites, and uploaded photos as one JSON file.
+              Export all {recipes.length} recipes, pantry items, chef notes, favorites, and uploaded photos as one JSON file.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <button

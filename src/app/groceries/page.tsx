@@ -2,12 +2,13 @@
 
 import { FormEvent, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, Plus, Trash2, X } from 'lucide-react';
+import { Check, PackagePlus, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { AISLE_ORDER, AisleCategory, GroceryItem } from '@/types/recipe';
 import { formatQuantity } from '@/lib/fractions';
 import { pluralizeUnit } from '@/lib/units';
 import { EmptyGroceryBasket } from '@/components/illustrations/EmptyStateIllustrations';
+import { MarketPantryTabs } from '@/components/MarketPantryTabs';
 
 export default function GroceriesPage() {
   const {
@@ -17,6 +18,7 @@ export default function GroceriesPage() {
     removeGroceryItem,
     clearCheckedGroceries,
     clearAllGroceries,
+    moveCheckedGroceriesToPantry,
   } = useApp();
 
   const [quickInput, setQuickInput] = useState('');
@@ -49,44 +51,58 @@ export default function GroceriesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-7 sm:py-8">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-soft)] pb-4">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--misanga-blue)]">
-            Market List
-          </span>
-          <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--text-primary)]">
-            Groceries
-          </h1>
-        </div>
-
-        {groceryList.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[var(--text-muted)]">
-              {remainingCount} left
+      <header className="mb-5 space-y-3 border-b border-[var(--border-soft)] pb-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--misanga-blue)]">
+              Market List
             </span>
-            {checkedCount > 0 && (
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--text-primary)]">
+              Groceries
+            </h1>
+          </div>
+
+          {groceryList.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
+                {remainingCount} left
+              </span>
+              {checkedCount > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={moveCheckedGroceriesToPantry}
+                    className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--misanga-sky)] px-3 text-xs font-bold text-[var(--misanga-blue)] transition hover:opacity-90"
+                  >
+                    <PackagePlus className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    Save to Pantry
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearCheckedGroceries}
+                    className="h-8 rounded-full bg-[var(--herb-soft)] px-3 text-xs font-bold text-[var(--herb-green)]"
+                  >
+                    Clear checked ({checkedCount})
+                  </button>
+                </>
+              )}
               <button
                 type="button"
-                onClick={clearCheckedGroceries}
-                className="h-8 rounded-full bg-[var(--herb-soft)] px-3 text-xs font-bold text-[var(--herb-green)]"
+                onClick={() => {
+                  if (window.confirm('Clear your entire grocery list?')) {
+                    clearAllGroceries();
+                  }
+                }}
+                className="flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--berry-alert)] hover:text-[var(--berry-alert)]"
               >
-                Clear checked ({checkedCount})
+                <Trash2 className="h-3 w-3" strokeWidth={1.6} />
+                Clear all
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm('Clear your entire grocery list?')) {
-                  clearAllGroceries();
-                }
-              }}
-              className="flex h-8 items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--berry-alert)] hover:text-[var(--berry-alert)]"
-            >
-              <Trash2 className="h-3 w-3" strokeWidth={1.6} />
-              Clear all
-            </button>
-          </div>
-        )}
+            </div>
+          )}
+        </div>
+
+        <MarketPantryTabs />
       </header>
 
       <form onSubmit={handleSubmit} className="mb-6 flex gap-2">

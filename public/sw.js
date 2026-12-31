@@ -1,9 +1,10 @@
-const CACHE_NAME = 'cooking-idol-v4';
+const CACHE_NAME = 'cooking-idol-v5';
 
 const PRECACHE_ASSETS = [
   '/',
   '/cook',
   '/groceries',
+  '/pantry',
   '/add',
   '/manifest.json',
   '/icons/icon.svg',

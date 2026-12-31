@@ -71,3 +71,27 @@ export function CupcakeIcon({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
+
+export function PantryJarIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" className="shrink-0">
+      {/* Lid */}
+      <rect x="8.5" y="4.5" width="11" height="4" rx="1.6" fill="#EAF2FC" stroke="#332521" strokeWidth="1.5" />
+      <line x1="11.5" y1="4.5" x2="11.5" y2="8.5" stroke="#7DB0F2" strokeWidth="1.1" />
+      <line x1="16.5" y1="4.5" x2="16.5" y2="8.5" stroke="#7DB0F2" strokeWidth="1.1" />
+      {/* Jar glass body */}
+      <path
+        d="M9 8.5H19L20.5 11.5V20.5C20.5 22.2 19.2 23.5 17.5 23.5H10.5C8.8 23.5 7.5 22.2 7.5 20.5V11.5L9 8.5Z"
+        fill="#FFFDFB"
+        stroke="#332521"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {/* Blue ribbon neck band */}
+      <path d="M8.4 10.6H19.6" stroke="#4682D4" strokeWidth="2.1" strokeLinecap="round" />
+      {/* Warm butter label */}
+      <rect x="10.2" y="13.8" width="7.6" height="5.4" rx="1.2" fill="#FCF5E1" stroke="#E6B555" strokeWidth="1.2" />
+      <line x1="11.8" y1="16.5" x2="16.2" y2="16.5" stroke="#A39089" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}

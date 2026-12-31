@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { formatScaledIngredientLine } from '@/lib/units';
+import { splitRecipeIngredientsByPantry } from '@/lib/pantry';
 import { StepText } from '@/components/StepText';
 import { MisangaAvatar } from '@/components/MisangaAvatar';
 import { SteamingPotDoodle } from '@/components/illustrations/KitchenDoodles';
@@ -27,6 +28,7 @@ export default function RecipeDetailPage() {
   const router = useRouter();
   const {
     getRecipeById,
+    pantryItems,
     unitSystem,
     setUnitSystem,
     addIngredientsToGroceries,
@@ -42,6 +44,7 @@ export default function RecipeDetailPage() {
 
   const [scaleMultiplier, setScaleMultiplier] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [skipPantry, setSkipPantry] = useState(true);
   const [notesDraft, setNotesDraft] = useState('');
 
   useEffect(() => {
@@ -49,6 +52,18 @@ export default function RecipeDetailPage() {
       setNotesDraft(recipe.notes);
     }
   }, [recipe?.id, recipe]);
+
+  const inStockPantry = useMemo(
+    () => pantryItems.filter((item) => item.inStock),
+    [pantryItems]
+  );
+
+  const pantrySplit = useMemo(() => {
+    if (!recipe) {
+      return { inPantry: [], missing: [], matchedIds: new Set<string>() };
+    }
+    return splitRecipeIngredientsByPantry(recipe.ingredients, inStockPantry);
+  }, [recipe, inStockPantry]);
 
   const scaledServings = useMemo(() => {
     if (!recipe) return 0;
@@ -87,15 +102,30 @@ export default function RecipeDetailPage() {
   };
 
   const handleExportToGroceries = (onlySelected: boolean) => {
-    const target = onlySelected
-      ? recipe.ingredients.filter((ing) => selectedIds.includes(ing.id))
-      : recipe.ingredients;
+    if (onlySelected) {
+      const target = recipe.ingredients.filter((ing) => selectedIds.includes(ing.id));
+      if (target.length === 0) return;
+      addIngredientsToGroceries(
+        target.map((ingredient) => ({ ingredient, recipeTitle: recipe.title })),
+        { scale: scaleMultiplier, unitSystem }
+      );
+      setSelectedIds([]);
+      return;
+    }
+
+    const useSmartSkip =
+      skipPantry && pantrySplit.inPantry.length > 0 && pantrySplit.missing.length > 0;
+    const target = useSmartSkip ? pantrySplit.missing : recipe.ingredients;
     if (target.length === 0) return;
+
     addIngredientsToGroceries(
       target.map((ingredient) => ({ ingredient, recipeTitle: recipe.title })),
-      { scale: scaleMultiplier, unitSystem }
+      {
+        scale: scaleMultiplier,
+        unitSystem,
+        skippedPantryCount: useSmartSkip ? pantrySplit.inPantry.length : 0,
+      }
     );
-    if (onlySelected) setSelectedIds([]);
   };
 
   const handleStartCook = () => {
@@ -299,6 +329,7 @@ export default function RecipeDetailPage() {
               {recipe.ingredients.map((ing) => {
                 const formatted = formatScaledIngredientLine(ing, scaleMultiplier, unitSystem);
                 const checked = selectedIds.includes(ing.id);
+                const inPantry = pantrySplit.matchedIds.has(ing.id);
                 return (
                   <li key={ing.id}>
                     <button
@@ -327,6 +358,11 @@ export default function RecipeDetailPage() {
                         {formatted.prepNote && (
                           <span className="text-[var(--text-muted)]">, {formatted.prepNote}</span>
                         )}
+                        {inPantry && (
+                          <span className="ml-2 inline-flex items-center rounded-full bg-[var(--herb-soft)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--herb-green)]">
+                            In pantry
+                          </span>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -334,14 +370,45 @@ export default function RecipeDetailPage() {
               })}
             </ul>
 
-            <div className="mt-5 flex flex-wrap gap-2">
+            {pantrySplit.inPantry.length > 0 && (
+              <div className="mt-4 space-y-2 border-t border-[var(--border-soft)] pt-3.5">
+                {pantrySplit.missing.length === 0 && skipPantry && (
+                  <p className="rounded-xl bg-[var(--herb-soft)] px-3 py-2 text-xs font-semibold text-[var(--herb-green)]">
+                    All ingredients are already in your pantry!
+                  </p>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+                    <input
+                      type="checkbox"
+                      checked={skipPantry}
+                      onChange={(e) => setSkipPantry(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded accent-[var(--herb-green)]"
+                    />
+                    <span>Skip pantry items ({pantrySplit.inPantry.length})</span>
+                  </label>
+                  <Link
+                    href="/pantry"
+                    className="text-[11.5px] font-bold text-[var(--misanga-blue)] hover:underline"
+                  >
+                    Manage
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => handleExportToGroceries(false)}
                 className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--herb-green)] px-4 text-[13px] font-bold text-[#FFFDFB] transition hover:opacity-92"
               >
                 <ShoppingBasket className="h-3.5 w-3.5" strokeWidth={1.8} />
-                Add to groceries
+                {skipPantry && pantrySplit.inPantry.length > 0
+                  ? pantrySplit.missing.length > 0
+                    ? `Add missing (${pantrySplit.missing.length})`
+                    : 'Add all anyway'
+                  : 'Add to groceries'}
               </button>
               {selectedIds.length > 0 && (
                 <button

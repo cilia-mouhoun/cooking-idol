@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, ShoppingBasket, Flame, Plus, Moon, Sun, Settings } from 'lucide-react';
+import { BookOpen, ShoppingBasket, Flame, Plus, Moon, Sun, Settings, PackageOpen } from 'lucide-react';
 import { useApp } from '@/store/AppContext';
 import { TimerDock } from './TimerDock';
 import { ToastContainer } from './ToastContainer';
@@ -14,6 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const {
     groceryList,
+    pantryItems,
     cookSessions,
     theme,
     toggleTheme,
@@ -24,9 +25,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useApp();
 
   const uncheckedGroceries = groceryList.filter((item) => !item.checked).length;
+  const stockedPantryCount = pantryItems.filter((item) => item.inStock).length;
   const activeCookCount = cookSessions.length;
 
-  const navItems = [
+  const sidebarNavItems = [
     {
       href: '/',
       label: 'Recipes',
@@ -41,6 +43,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       icon: ShoppingBasket,
       active: pathname.startsWith('/groceries'),
       badge: uncheckedGroceries,
+      highlight: false,
+    },
+    {
+      href: '/pantry',
+      label: 'Pantry',
+      icon: PackageOpen,
+      active: pathname.startsWith('/pantry'),
+      badge: stockedPantryCount,
       highlight: false,
     },
     {
@@ -59,6 +69,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       badge: 0,
       highlight: false,
     },
+  ];
+
+  const mobileNavItems = [
+    sidebarNavItems[0],
+    {
+      ...sidebarNavItems[1],
+      active: pathname.startsWith('/groceries') || pathname.startsWith('/pantry'),
+    },
+    sidebarNavItems[3],
+    sidebarNavItems[4],
   ];
 
   return (
@@ -92,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex flex-1 flex-col gap-1.5" aria-label="Primary Navigation">
-          {navItems.map((item) => {
+          {sidebarNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <Link
@@ -177,7 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Mobile Navigation"
       >
         <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 pt-1">
-          {navItems.map((item) => {
+          {mobileNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <Link
